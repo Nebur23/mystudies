@@ -7,10 +7,10 @@ import type { Route } from "./+types/appLayout";
 import { useLoaderData } from "react-router";
 import { cn } from "~/lib/utils";
 import { PwaInstallPrompt } from "~/components/pwa/PwaInstallPrompt";
-import { requireAuth } from "~/lib/auth-client";
+import { getSafeSession } from "~/lib/auth-client";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const session = await requireAuth(request);
+  const session = await getSafeSession(request);
 
 
   if (!session?.user) {

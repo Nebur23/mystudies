@@ -50,6 +50,36 @@ export async function requireAuth(request: Request): Promise<Session> {
   return session as Session;
 }
 
+export async function getSafeSession(request: Request): Promise<Session | null> {
+  const headers = new Headers();
+  const cookie = request.headers.get("cookie");
+  if (cookie) headers.set("cookie", cookie);
+   
+  const response = await authClient.getSession({
+    fetchOptions: { headers },
+  });
+
+  if (response.error) {
+    if (response.error.status === 401) {
+      return null;
+    }
+    throw new Error(
+      `Session verification failed with status ${response.error.status}.`,
+    );
+  }
+  const session = response.data;
+  if (!session) {
+    return null;
+  }
+
+  const user = session.user as typeof session.user & { role?: unknown };
+  if (typeof user.role !== "string") {
+    throw new Error("Session verification returned a user without a role.");
+  }
+
+  return session as Session;
+}
+
 export function isProfileOwner(profile: { userId: string }, session: any) {
   return session?.user?.id === profile.userId;
 }
