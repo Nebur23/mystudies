@@ -4,7 +4,7 @@ import { getLeaderboardData, getTopThree } from "~/lib/leaderboard.server";
 import { useLoaderData, useNavigate } from "react-router";
 import type { StringifyOptions } from "querystring";
 import { UserAvatar } from "~/components/user-avatar";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 
 /**
  * React Router v7 Loader for leaderboard page

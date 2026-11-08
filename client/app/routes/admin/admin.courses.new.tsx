@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { db } from "~/db";
 import { course, courseModule, courseLesson } from "~/db/schema/courses";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { YoutubeIcon } from "@hugeicons/core-free-icons";
 import { useCompressedUpload } from "~/utils/uploadthing";

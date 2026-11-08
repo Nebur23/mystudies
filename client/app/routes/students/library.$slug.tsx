@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { db } from "~/db";
 import { resource, resourceCategory, resourceBookmark, resourceDownload } from "~/db/schema/library";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 import { eq, and, sql } from "drizzle-orm";
 import { lazy, Suspense } from "react";
 import { data } from "react-router";

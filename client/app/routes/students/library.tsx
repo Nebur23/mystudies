@@ -8,7 +8,7 @@ import { ResourceCard } from "~/components/library/ResourceCard";
 import { LibraryFilterSheet } from "~/components/library/LibraryFilterSheet";
 import { db } from "~/db";
 import { resource, resourceCategory, resourceBookmark } from "~/db/schema/library";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 import { eq, and, or, asc, inArray, sql } from "drizzle-orm";
 
 // ── SVG category illustrations ────────────────────────────────────────────────

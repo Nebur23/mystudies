@@ -3,7 +3,7 @@ import { useLoaderData, Link } from "react-router";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { db } from "~/db";
 import { resource, resourceCategory } from "~/db/schema/library";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 import { eq, and } from "drizzle-orm";
 import type { Route } from "./+types/library.$slug.view";
 

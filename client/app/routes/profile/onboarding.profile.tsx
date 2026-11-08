@@ -28,7 +28,7 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import { Input } from "~/components/ui/input";
-import { requireAuth } from "~/lib/auth.server";
+import { requireAuth } from "~/lib/auth-client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

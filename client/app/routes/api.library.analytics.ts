@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "~/db";
 import { resource, resourceDownload } from "~/db/schema/library";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 import type { Route } from "./+types/api.library.analytics";
 
 export async function loader({ request }: Route.LoaderArgs) {

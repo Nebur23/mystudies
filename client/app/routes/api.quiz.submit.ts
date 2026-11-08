@@ -1,7 +1,7 @@
 import { submitQuizScore } from "~/lib/leaderboard.server";
-import { auth } from "~/lib/auth.server";
 import type { Route } from "./practice/+types/practice";
 import type { PostHogContext } from "~/lib/posthog-middleware";
+import {  requireAuth } from "~/lib/auth-client";
 
 
 
@@ -26,13 +26,11 @@ export async function action({ request, context }: Route.ActionArgs) {
     }
 
     // Get user ID from session (TODO: implement with your auth)
-    const session = await auth.api.getSession({headers:request.headers})
-
-    const userId = session?.user.id
-    
-    if (!userId) {
-      return Response.json({ error: "Unauthorized" }, { status: 401 });
-    }
+      const session = await requireAuth(request);
+      const userId = session.user.id;
+      if (!userId) {
+        throw new Response("Unauthorized", { status: 401 });
+      }
 
     // Submit the score
     const result = await submitQuizScore({

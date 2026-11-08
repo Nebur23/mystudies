@@ -5,12 +5,12 @@ import { userNotification } from "../db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import type { Route } from "./+types/appLayout";
 import { useLoaderData } from "react-router";
-import { getSessionSafe } from "~/lib/auth";
 import { cn } from "~/lib/utils";
 import { PwaInstallPrompt } from "~/components/pwa/PwaInstallPrompt";
+import { requireAuth } from "~/lib/auth-client";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const session = await getSessionSafe(request);
+  const session = await requireAuth(request);
 
 
   if (!session?.user) {

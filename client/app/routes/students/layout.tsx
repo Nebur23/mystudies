@@ -8,7 +8,7 @@ import { db } from "~/db";
 import { userNotification } from "~/db/schema";
 import type { Route } from "./+types/layout";
 import type { CurrentUser } from "~/types";
-import { requireAuth } from "~/lib/auth.server";
+import { requireAuth } from "~/lib/auth-client";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await requireAuth(request);

@@ -7,7 +7,7 @@ import {
   Laptop,
   X
 } from "lucide-react";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 import { calculateProfileCompletion } from "~/utils/profileCompletion";
 import { z } from "zod";
 import type { StudentProfile } from "~/types/profile";

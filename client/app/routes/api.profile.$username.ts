@@ -2,8 +2,8 @@ import { redirect } from "react-router";
 import { eq } from "drizzle-orm";
 import { db } from "~/db";
 import { studentProfile } from "~/db/schema/social";
-import { getSessionSafe, isProfileOwner } from "~/lib/auth.server";
 import type { Route } from "./profile/+types/profile.username";
+import { isProfileOwner, requireAuth } from "~/lib/auth-client";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { username } = params;
@@ -33,7 +33,11 @@ export async function loader({ params, request }: Route.LoaderArgs) {
   }
 
   // Check auth for owner detection (non-blocking)
-  const session = await getSessionSafe(request);
+  const session = await requireAuth(request);
+  const userId = session.user.id;
+  if (!userId) {
+    throw new Response("Unauthorized", { status: 401 });
+  }
   const isOwner = isProfileOwner(profile, session);
 
   // Privacy filter: minimal view if private and not owner

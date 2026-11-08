@@ -1,10 +1,10 @@
-import { getSessionSafe } from "~/lib/auth.server";
 import { checkActivityVisibility } from "~/utils/feed/get";
 import { subscribe, unsubscribe } from "~/utils/feed/sse";
 import { db } from "~/db";
 import { studyActivity, studentProfile } from "~/db/schema/social";
 import { eq } from "drizzle-orm";
 import type { Route } from "./+types/api.feed.stream";
+import { requireAuth } from "~/lib/auth-client";
 
 // ─────────────────────────────────────────────────────────────
 // Fetch full activity + author profile for SSE push
@@ -37,7 +37,7 @@ async function fetchActivityData(activityId: string) {
 // SSE loader — React Router v7 named export
 // ─────────────────────────────────────────────────────────────
 export async function loader({ request }: Route.LoaderArgs) {
-  const session = await getSessionSafe(request);
+  const session = await requireAuth(request);
   if (!session?.user) {
     return new Response("Unauthorized", { status: 401 });
   }

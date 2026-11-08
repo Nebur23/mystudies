@@ -10,7 +10,7 @@ import { getSearchedCourses, currentUserProgressPerCourse } from "~/utils/course
 import { db } from "~/db";
 import { course } from "~/db/schema/courses";
 import { eq } from "drizzle-orm";
-import { requireAuth } from "~/lib/auth.server";
+import { requireAuth } from "~/lib/auth-client";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);

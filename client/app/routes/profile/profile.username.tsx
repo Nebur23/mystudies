@@ -23,7 +23,7 @@ import { ConnectButton } from "~/components/connections/ConnectButton";
 import { MutualConnections } from "~/components/connections/MutualConnections";
 import { db } from "~/db";
 import { studentProfile } from "~/db/schema/social";
-import { getSessionSafe, isProfileOwner } from "~/lib/auth";
+import { requireAuth, isProfileOwner } from "~/lib/auth-client";
 import { ConnectionStatus } from "~/utils/connection.status";
 import type { Route } from "./+types/profile.username";
 
@@ -52,7 +52,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     return Response.json({ error: "Profile not found" }, { status: 404 });
   }
 
-  const session = await getSessionSafe(request);
+  const session = await requireAuth(request);
   const isOwner = isProfileOwner(profile, session);
   const connectionStatus = await ConnectionStatus({ params, request });
 

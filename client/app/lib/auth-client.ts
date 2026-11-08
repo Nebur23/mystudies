@@ -1,18 +1,25 @@
 import { createAuthClient } from "better-auth/react" // make sure to import from better-auth/react
 import { redirect } from "react-router";
-import type { AuthSession } from "./auth.server";
+import type { Session } from "./auth-types";
+
+if (!import.meta.env.VITE_BETTER_AUTH_URL) {
+    throw new Error("VITE_BETTER_AUTH_URL is not defined in the environment variables.");
+}
+
+const baseURL = import.meta.env.VITE_BETTER_AUTH_URL;
+console.log("Auth Client Base URL:", baseURL);
 
 export const authClient = createAuthClient({
     //you can pass client configuration here
     //baseURL: "http://localhost:5173" // Base URL of your app, can also be set via env variable
     //baseURL: "https://mystudies-production.up.railway.app"
-    baseURL: process.env.BETTER_AUTH_URL,
+    baseURL, // Base URL of your app, can also be set via env variable
     fetchOptions: { credentials: "include" },
 })
 
-export const { useSession, getSession, signIn, signOut, signUp, requestPasswordReset, resetPassword } = authClient; 
+export const { useSession, signIn, signOut, signUp, requestPasswordReset, resetPassword, updateUser } = authClient; 
 
-export async function requireAuth(request: Request): Promise<AuthSession> {
+export async function requireAuth(request: Request): Promise<Session> {
   const headers = new Headers();
   const cookie = request.headers.get("cookie");
   if (cookie) headers.set("cookie", cookie);
@@ -40,7 +47,11 @@ export async function requireAuth(request: Request): Promise<AuthSession> {
     throw new Error("Session verification returned a user without a role.");
   }
 
-  return session as AuthSession;
+  return session as Session;
+}
+
+export function isProfileOwner(profile: { userId: string }, session: any) {
+  return session?.user?.id === profile.userId;
 }
 
 function redirectToSignIn(request: Request) {

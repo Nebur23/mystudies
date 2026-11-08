@@ -1,11 +1,11 @@
 import { eq, and, sql } from "drizzle-orm";
 import { db } from "~/db";
 import { userConnection, studentProfile } from "~/db/schema/social";
-import { requireAuth } from "~/lib/auth.server";
 import { z } from "zod";
 import type { Route } from "./+types/api.connections.action";
 import { formatZodErrors } from "~/utils/zod";
 import { createNotification } from "~/utils/notification";
+import { requireAuth } from "~/lib/auth-client";
 
 const connectionActionSchema = z.object({
   action: z.enum(["send", "accept", "decline", "block", "unfollow"]),

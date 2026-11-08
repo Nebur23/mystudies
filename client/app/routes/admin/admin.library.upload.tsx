@@ -4,7 +4,7 @@ import {
     Upload, FileText, X, CheckCircle2,
     Loader2, AlertCircle, ArrowLeft, Star,
 } from "lucide-react";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 import { db } from "~/db";
 import { resource, resourceCategory } from "~/db/schema/library";
 import { asc } from "drizzle-orm";

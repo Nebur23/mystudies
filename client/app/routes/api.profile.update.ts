@@ -2,12 +2,12 @@ import { redirect } from "react-router";
 import { eq, and } from "drizzle-orm";
 import { db } from "~/db";
 import { studentProfile } from "~/db/schema/social";
-import { auth, requireAuth } from "~/lib/auth.server";
 import { calculateProfileCompletion, generateUsername } from "~/utils/profileCompletion";
 import { z } from "zod";
 import type { Route } from "./+types/api.profile.update";
 import { formatZodErrors } from "~/utils/zod";
 import { deleteUploadThingFiles } from "~/utils/uploadthing-delete";
+import { requireAuth, updateUser } from "~/lib/auth-client";
 
 // ─── Coercion helpers ─────────────────────────────────────────────────────────
 //
@@ -193,13 +193,8 @@ export async function action({ request }: Route.ActionArgs) {
   let updatedUser = null;
 
   if (data.avatarUrl) {
-    updatedUser = await auth.api.updateUser({
-      body: {
-        image: data.avatarUrl,
-        // Additional custom fields defined in your schema
-      },
-      headers: request.headers, // Requires session headers to authenticate the request
-      returnHeaders: true, // Return updated session headers if the avatar URL is part of the session data
+    updatedUser = await updateUser({
+      image: data.avatarUrl,
     });
 
 
@@ -230,5 +225,5 @@ export async function action({ request }: Route.ActionArgs) {
   });
 
 
-  return redirect(`/profile/${finalProfile?.username ?? "me"}`, { headers: updatedUser?.headers }); // Pass updated session headers if available
+  return redirect(`/profile/${finalProfile?.username ?? "me"}`);
 }

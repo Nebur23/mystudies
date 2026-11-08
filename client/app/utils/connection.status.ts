@@ -1,11 +1,11 @@
 import { eq, and, or } from "drizzle-orm";
 import { db } from "~/db";
 import { studentProfile, userConnection } from "~/db/schema/social";
-import { getSessionSafe } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 
 export async function ConnectionStatus({ params, request }: { params: { username: string }, request: Request }) {
   const { username } = params;
-  const session = await getSessionSafe(request);
+  const session = await requireAuth(request);
 
   // If not authenticated, no connection possible
   if (!session?.user) {

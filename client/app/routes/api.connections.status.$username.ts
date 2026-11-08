@@ -1,12 +1,12 @@
 import { eq, and } from "drizzle-orm";
 import { db } from "~/db";
 import { studentProfile, userConnection } from "~/db/schema/social";
-import { getSessionSafe } from "~/lib/auth.server";
 import type { Route } from "./+types/api.connections.status.$username";
+import { requireAuth } from "~/lib/auth-client";
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { username } = params;
-  const session = await getSessionSafe(request);
+  const session = await requireAuth(request);
 
   // If not authenticated, no connection possible
   if (!session?.user) {

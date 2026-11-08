@@ -39,7 +39,7 @@ import {
 import { db } from "~/db";
 import { course, courseLesson, courseModule, quizScore, studentProfile, userLessonProgress } from "~/db/schema";
 import type { Route } from "./+types/dashboard";
-import { requireAuth } from "~/lib/auth.server";
+import { requireAuth } from "~/lib/auth-client";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await requireAuth(request);

@@ -1,7 +1,7 @@
 import { eq, and, sql } from "drizzle-orm";
 import { db } from "~/db";
 import { resource, resourceDownload, resourceBookmark } from "~/db/schema/library";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 import type { Route } from "./+types/api.library.download";
 
 // ── In-memory rate limiter (swap for Redis/Upstash in production) ─────────

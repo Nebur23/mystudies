@@ -1,9 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import { db } from "~/db";
 import { studyActivity, studentProfile } from "~/db/schema/social";
-import { requireAuth } from "~/lib/auth.server";
 import { z } from "zod";
 import type { Route } from "./+types/api.feed.create";
+import { requireAuth } from "~/lib/auth-client";
 
 const createActivitySchema = z.object({
   type: z.enum([

@@ -1,5 +1,5 @@
 import type { Route } from "./+types/api.library.proxy.$fileKey";
-import { requireAuth } from "~/lib/auth";
+import { requireAuth } from "~/lib/auth-client";
 
 // Streams the UploadThing file through your server with:
 //   - Auth check (user must be logged in)

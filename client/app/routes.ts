@@ -1,7 +1,6 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
 export default [
- route("api/auth/*", "routes/api.auth.$.ts"),
   route("api/quiz/submit", "routes/api.quiz.submit.ts"),
   route("api/uploadthing", "routes/api.uploadthing.ts"),
   route("api/profile/:username", "routes/api.profile.$username.ts"),
@@ -35,7 +34,6 @@ export default [
     route("discover", "routes/profile/discover.tsx"),
     route("connections", "routes/connections.tsx"),
     route("feed", "routes/feed.tsx"),
-
     route("request-reset-password", "routes/auth/request-reset-password.tsx"),
     route("reset-password", "routes/auth/reset-password.tsx"),
 
