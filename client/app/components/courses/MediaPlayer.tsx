@@ -315,7 +315,7 @@ export const MediaPlayer = memo(function MediaPlayer({
         {/* Gradient scrim */}
         <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent pointer-events-none rounded-b-xl" />
 
-        <div className="relative px-4 pb-3 pt-8 space-y-2">
+        <div className="relative px-2 sm:px-4 pb-3 pt-8 space-y-2">
           {/* ── Progress / seek ── */}
           <div className="relative h-5 flex items-center group/seek">
             {/* Buffer track */}
@@ -352,7 +352,7 @@ export const MediaPlayer = memo(function MediaPlayer({
           </div>
 
           {/* ── Bottom row ── */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             {/* Play/Pause */}
             <button
               onClick={handlePlayPause}
@@ -374,7 +374,7 @@ export const MediaPlayer = memo(function MediaPlayer({
               aria-label="Rewind 10 seconds"
             >
               <RotateCcw size={14} />
-              <span className="font-mono text-[10px]">10</span>
+              <span className="hidden sm:inline font-mono text-[10px]">10</span>
             </button>
 
             {/* ✅ Skip forward 10s */}
@@ -384,7 +384,7 @@ export const MediaPlayer = memo(function MediaPlayer({
               aria-label="Forward 10 seconds"
             >
               <RotateCw size={14} />
-              <span className="font-mono text-[10px]">10</span>
+              <span className="hidden sm:inline font-mono text-[10px]">10</span>
             </button>
 
     
@@ -414,7 +414,7 @@ export const MediaPlayer = memo(function MediaPlayer({
             </div>
 
             {/* Time */}
-            <div className="text-white/70 text-xs font-mono tabular-nums flex items-center gap-1">
+            <div className="text-white/70 text-[10px] sm:text-xs font-mono tabular-nums flex items-center gap-1">
               <Duration seconds={played * duration} />
               <span className="text-white/40">/</span>
               <Duration seconds={duration} />
@@ -427,7 +427,7 @@ export const MediaPlayer = memo(function MediaPlayer({
             <div className="relative">
               <button
                 onClick={() => setShowSpeedMenu(s => !s)}
-                className="text-white/70 hover:text-white text-xs font-mono px-2 py-1 rounded hover:bg-white/10 transition-colors"
+                className="text-white/70 hover:text-white text-xs font-mono px-1 sm:px-2 py-1 rounded hover:bg-white/10 transition-colors"
               >
                 {playbackRate}×
               </button>
@@ -452,7 +452,7 @@ export const MediaPlayer = memo(function MediaPlayer({
             {/* Fullscreen */}
             <button
               onClick={handleFullscreen}
-              className="text-white/70 hover:text-white transition-colors p-1"
+              className="shrink-0 text-white/70 hover:text-white transition-colors p-1"
               aria-label="Fullscreen"
             >
               <Maximize size={15} />

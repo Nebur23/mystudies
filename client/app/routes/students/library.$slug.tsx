@@ -36,6 +36,12 @@ const CAT_ILLUSTRATION: Record<string, string> = {
 
 const PdfPreviewClient = lazy(() => import("~/components/library/PdfViewer"));
 
+export function headers({ loaderHeaders }: Route.HeadersArgs) {
+  return {
+    "Cache-Control": loaderHeaders.get("Cache-Control") ?? "",
+  };
+}
+
 // ── Loader ────────────────────────────────────────────────────────────────────
 export async function loader({ params, request }: Route.LoaderArgs) {
   const session = await requireAuth(request);
@@ -119,7 +125,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     {
       headers: {
         // Cache detail page for 5 minutes, stale-while-revalidate for 1 hour
-        "cache-control": "public, max-age=300, stale-while-revalidate=3600",
+        "cache-control": "private, max-age=300, stale-while-revalidate=3600",
       },
     }
   );
@@ -317,15 +323,15 @@ export default function ResourceDetailPage() {
                   <Star size={10} className="fill-current" /> Premium
                 </span>
               )}
-              {downloaded && (
+              {/* {downloaded && (
                 <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                   <CheckCircle2 size={11} /> Downloaded
                 </span>
-              )}
+              )} */}
             </div>
           </div>
         </div>
-        <div className="space-y-4 border-t border-border bg-muted/40 px-5 py-5 sm:px-8">
+        {/* <div className="space-y-4 border-t border-border bg-muted/40 px-5 py-5 sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -368,7 +374,7 @@ export default function ResourceDetailPage() {
           {r.fileType === "pdf" && (
             <OfflinePdfCache fileUrl={r.fileUrl} fileName={r.title} fileSize={r.fileSize} />
           )}
-        </div>
+        </div> */}
         {downloadFetcher.data && !downloadFetcher.data.success && (
           <div role="alert" className="flex items-center gap-2 border-t border-destructive/20 bg-destructive/5 px-5 py-3 sm:px-8">
             <AlertCircle size={13} className="shrink-0 text-destructive" />

@@ -15,6 +15,18 @@ import * as schema from '../db/schema.js'; // your drizzle schema
             const pool = new Pool({
                 connectionString: configService.getOrThrow('DATABASE_URL'),
             });
+            pool.on('error', (error) => {
+                console.error('Unexpected database connection error:', error);
+            });
+
+            try {
+                await pool.query('SELECT 1');
+                console.log('Database connection established successfully.');
+            } catch (error) {
+                console.error('Failed to connect to the database:', error);
+                throw error;
+            }
+
             return drizzle(pool, {
                 schema: schema,
             });

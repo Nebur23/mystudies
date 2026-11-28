@@ -30,7 +30,7 @@ interface Navbar1Props {
 }
 
 const DEFAULT_MENU: MenuItem[] = [
- // { title: "Home", url: "/" },
+  // { title: "Home", url: "/" },
   //{ title: "Leaderboard",url: "/leaderboard" },
   // { title: "Discover",   url: "/discover"    },
   // { title: "Feed",       url: "/feed"        },
@@ -239,7 +239,7 @@ const Navbar1 = ({
     <>
       <section
         className={cn(
-            "py-3 sticky top-0 z-40",
+          "py-3 sticky top-0 z-40",
           className
         )}
       >
@@ -254,9 +254,9 @@ const Navbar1 = ({
               </Link>
             </div>
 
-             <div className="flex items-center gap-0.5 ">
-                {menu.map(item => <DesktopNavItem key={item.url} item={item} />)}
-              </div>
+            <div className="flex items-center gap-0.5 ">
+              {menu.map(item => <DesktopNavItem key={item.url} item={item} />)}
+            </div>
 
             {user ? (
               <div className="flex items-center gap-3">
@@ -300,15 +300,17 @@ const Navbar1 = ({
                   )}
                 </>
               )}
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setOpen(true)}
-                aria-label="Open navigation menu"
-                aria-expanded={open}
-              >
-                <Menu className="size-4" />
-              </Button>
+              {!user &&
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setOpen(true)}
+                  aria-label="Open navigation menu"
+                  aria-expanded={open}
+                >
+                  <Menu className="size-4" />
+                </Button>}
+
             </div>
           </div>
 

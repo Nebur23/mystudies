@@ -69,7 +69,7 @@ export function NotificationCenter({ initialUnreadCount = 0 }: Props) {
                     key={f}
                     onClick={() => setFilter(f)}
                     className={`px-2 py-1 text-xs rounded-lg transition-colors ${
-                      filter === f ? "bg-purple-100 text-purple-700 font-medium" : "text-slate-500 hover:bg-slate-100"
+                      filter === f ? "bg-primary text-white font-medium" : "text-slate-500 hover:bg-slate-100"
                     }`}
                   >
                     {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -92,7 +92,7 @@ export function NotificationCenter({ initialUnreadCount = 0 }: Props) {
             <div className="p-3 border-t border-slate-200 bg-slate-50 rounded-b-xl">
               <button
                 onClick={() => { navigate("/settings?tab=notifications"); setIsOpen(false); }}
-                className="w-full text-center text-sm text-purple-600 font-medium hover:underline"
+                className="w-full text-center text-sm text-primary font-medium hover:underline"
               >
                 Notification Settings
               </button>
@@ -173,7 +173,7 @@ function NotificationList({
         <div className="px-3 py-2 border-b border-slate-100 flex justify-end">
           <button
             onClick={handleMarkAllRead}
-            className="text-xs text-purple-600 font-medium hover:underline flex items-center gap-1"
+            className="text-xs text-primary font-medium hover:underline flex items-center gap-1"
           >
             <Check size={12} /> Mark all read
           </button>
@@ -188,7 +188,7 @@ function NotificationList({
         />
       ))}
       {fetcher.data?.hasNextPage && (
-        <button className="w-full py-3 text-sm text-purple-600 font-medium hover:bg-slate-50 border-t border-slate-100">
+        <button className="w-full py-3 text-sm text-primary font-medium hover:bg-slate-50 border-t border-slate-100">
           Load more
         </button>
       )}
@@ -224,11 +224,11 @@ function NotificationItem({
       onClick={() => { if (!notification.read) onRead(); onClick(); }}
       onKeyDown={e => { if (e.key === "Enter") { if (!notification.read) onRead(); onClick(); } }}
       className={`flex gap-3 p-3 border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition-colors ${
-        !notification.read ? "bg-purple-50/50" : ""
+        !notification.read ? "bg-primary50" : ""
       }`}
     >
       <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-        !notification.read ? "bg-purple-100 text-purple-600" : "bg-slate-100 text-slate-500"
+        !notification.read ? "bg-primary text-primary" : "bg-slate-100 text-slate-500"
       }`}>
         <Icon size={15} />
       </div>
@@ -244,7 +244,7 @@ function NotificationItem({
         </time>
       </div>
       {!notification.read && (
-        <span className="w-2 h-2 bg-purple-500 rounded-full mt-2 shrink-0" aria-hidden />
+        <span className="w-2 h-2 bg-primary rounded-full mt-2 shrink-0" aria-hidden />
       )}
     </div>
   );

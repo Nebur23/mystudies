@@ -244,8 +244,8 @@ export default function LibraryPage() {
             className="min-h-screen bg-background pb-20"
         >
             {/* ── Sticky header ────────────────────────────────────────────── */}
-            <header className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85">
-                <div className="mx-auto max-w-7xl space-y-3 px-4 pb-3 pt-4 sm:px-6 lg:px-8">
+            <header className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur supports-backdrop-filter:bg-background/85">
+                <div className="space-y-3 px-4 pb-3 pt-4 sm:px-6 lg:px-8">
 
                     {/* Title row */}
                     <div className="flex items-center justify-between gap-4">
@@ -314,35 +314,6 @@ export default function LibraryPage() {
                                 {l === "olevel" ? "O-Level" : "A-Level"}
                             </button>
                         ))}
-
-                        {/* Category chips */}
-                        {categories.map(cat => {
-                            const cfg = CAT_CONFIG[cat.slug] ?? { bg: "bg-stone-50", text: "text-stone-700", border: "border-stone-200" };
-                            const active = currentFilters.category === cat.slug;
-                            return (
-                                <button
-                                    key={cat.id}
-                                    type="button"
-                                    aria-pressed={active}
-                                    onClick={() => setFilter("category", active ? null : cat.slug)}
-                                    className={`shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${active
-                                            ? `${cfg.bg} ${cfg.text} ${cfg.border} shadow-sm`
-                                            : "bg-white text-stone-600 border-stone-200 hover:border-stone-300"
-                                        }`}
-                                >
-                                    {/* ✅ Small SVG illustration as chip icon */}
-                                    {CAT_ILLUSTRATION[cat.slug] && (
-                                        <img
-                                            src={CAT_ILLUSTRATION[cat.slug]}
-                                            alt=""
-                                            className="w-4 h-4 object-contain"
-                                        />
-                                    )}
-                                    {cat.name}
-                                </button>
-                            );
-                        })}
-
                         {/* Filters button — always last, no ml-auto (scroll container) */}
                         <button
                             type="button"
