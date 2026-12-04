@@ -497,7 +497,7 @@ export default function PdfReader({ fileUrl, title }: Props) {
         {isDesktop && pdfDocument && (
           <aside
             ref={sidebarRef}
-            className="hidden w-[152px] flex-none flex-col gap-1.5 overflow-y-auto overscroll-contain border-r border-border bg-muted/40 px-2 py-3 lg:flex"
+            className="hidden w-38 flex-none flex-col gap-1.5 overflow-y-auto overscroll-contain border-r border-border bg-muted/40 px-2 py-3 lg:flex"
             aria-label="Page thumbnails"
           >
             {Array.from({ length: pageCount }, (_, i) => {

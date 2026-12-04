@@ -415,7 +415,7 @@ export default function StudentDashboard() {
               <CardDescription>Lessons last opened over the past seven days</CardDescription>
             </CardHeader>
             <CardContent className="px-2 sm:px-6">
-              <ChartContainer config={activityChartConfig} className="aspect-auto h-[230px] w-full">
+              <ChartContainer config={activityChartConfig} className="aspect-auto h-57.5 w-full">
                 <BarChart accessibilityLayer data={weekActivity} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <CartesianGrid vertical={false} />
                   <XAxis

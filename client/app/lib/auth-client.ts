@@ -3,21 +3,20 @@ import { redirect } from "react-router";
 import type { Session } from "./auth-types";
 
 if (!import.meta.env.VITE_BETTER_AUTH_URL) {
-    throw new Error("VITE_BETTER_AUTH_URL is not defined in the environment variables.");
+  throw new Error("VITE_BETTER_AUTH_URL is not defined in the environment variables.");
 }
 
 const baseURL = import.meta.env.VITE_BETTER_AUTH_URL;
 console.log("Auth Client Base URL:", baseURL);
 
 export const authClient = createAuthClient({
-    //you can pass client configuration here
-    //baseURL: "http://localhost:5173" // Base URL of your app, can also be set via env variable
-    //baseURL: "https://mystudies-production.up.railway.app"
-    baseURL, // Base URL of your app, can also be set via env variable
-    fetchOptions: { credentials: "include" },
+
+  baseURL,
+  fetchOptions: { credentials: "include" },
+
 })
 
-export const { useSession, signIn, signOut, signUp, requestPasswordReset, resetPassword, updateUser } = authClient; 
+export const { useSession, signIn, signOut, signUp, requestPasswordReset, resetPassword, updateUser } = authClient;
 
 export async function requireAuth(request: Request): Promise<Session> {
   const headers = new Headers();
@@ -54,7 +53,7 @@ export async function getSafeSession(request: Request): Promise<Session | null> 
   const headers = new Headers();
   const cookie = request.headers.get("cookie");
   if (cookie) headers.set("cookie", cookie);
-   
+
   const response = await authClient.getSession({
     fetchOptions: { headers },
   });

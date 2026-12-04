@@ -48,7 +48,7 @@ export default function PdfReaderPage() {
   const { resource } = useLoaderData<typeof loader>();
 
   return (
-    <div className="karatu-library-reader flex h-[calc(100dvh_-_var(--header-height,3rem))] min-h-0 flex-col overflow-hidden text-foreground">
+    <div className="karatu-library-reader flex h-[calc(100dvh-var(--header-height,3rem))] min-h-0 flex-col overflow-hidden text-foreground">
       <header className="library-reader-header z-20 shrink-0 border-b border-border bg-background/95 shadow-sm backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to={`/library/${resource.slug}`} className="library-reader-back inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg pr-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">

@@ -24,7 +24,7 @@ export default function UserCard() {
 
     const [ua, setUa] = useState<UAParsERType>();
 
-    const session = data;
+    const session = data as Session;
 
 	console.log("Session data:", session);
 
@@ -37,7 +37,7 @@ export default function UserCard() {
     });
 
     return (
-        <Card className="w-full md:w-[500px] mx-auto">
+        <Card className="w-full md:w-125 mx-auto">
             <CardHeader>
                 <CardTitle>User</CardTitle>
             </CardHeader>
@@ -121,7 +121,7 @@ export default function UserCard() {
                                         {new UAParser(activeSession.userAgent as string).getOS().name},{" "}
                                         {new UAParser(activeSession.userAgent as string).getBrowser().name}
                                         <button
-                                            className="text-red-500 opacity-80  cursor-pointer text-xs border-muted-foreground border-red-600  underline "
+                                            className="text-red-500 opacity-80  cursor-pointer text-xs border-muted-foreground  underline "
                                             onClick={async () => {
                                                 setIsTerminating(activeSession.id);
                                                 const res = await authClient.revokeSession({
@@ -216,7 +216,7 @@ function ChangePassword() {
 					<span className="text-sm text-muted-foreground">Change Password</span>
 				</Button>
 			</DialogTrigger>
-			<DialogContent className="sm:max-w-[425px] w-11/12">
+			<DialogContent className="sm:max-w-106.25 w-11/12">
 				<DialogHeader>
 					<DialogTitle>Change Password</DialogTitle>
 					<DialogDescription>Change your password</DialogDescription>
@@ -322,7 +322,7 @@ function EditUserDialog(props: { session: Session | null }) {
 					Edit User
 				</Button>
 			</DialogTrigger>
-			<DialogContent className="sm:max-w-[425px] w-11/12">
+			<DialogContent className="sm:max-w-106.25 w-11/12">
 				<DialogHeader>
 					<DialogTitle>Edit User</DialogTitle>
 					<DialogDescription>Edit user information</DialogDescription>

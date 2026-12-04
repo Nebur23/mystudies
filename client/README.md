@@ -42,7 +42,7 @@ Then open `http://localhost:5173`.
 
 - `bun run react-router dev --host` / `npm run dev` — start development server
 - `bun run react-router build` / `npm run build` — build production app
-- `bun run react-router-serve ./build/server/index.js` / `npm start` — serve built app
+- `bun run start` / `npm start` — serve built app; both load variables from `.env`
 - `bun run ./app/db/migrate.ts` — run Drizzle migrations
 - `bun run ./app/db/baseline.ts` — initialize database baseline
 - `bun run ./app/db/seed/index.ts` — seed development data
@@ -65,7 +65,8 @@ Example vars may include:
 
 - Build the app with `npm run build` or `bun run react-router build`
 - Deploy the generated `build/` directory and server entrypoint
-- If using Docker, ensure the service exposes the correct port and uses the built artifacts
+- If using Docker Compose, provide runtime variables through the service's `env_file`; the image does not include local `.env` files.
+- Ensure the service exposes the correct port and uses the built artifacts
 
 ## Project structure
 

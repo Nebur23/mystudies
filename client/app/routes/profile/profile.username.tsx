@@ -26,6 +26,11 @@ import { studentProfile } from "~/db/schema/social";
 import { requireAuth, isProfileOwner } from "~/lib/auth-client";
 import { ConnectionStatus } from "~/utils/connection.status";
 import type { Route } from "./+types/profile.username";
+import "./profile.css";
+
+export function headers() {
+  return { "Cache-Control": "private, no-store" };
+}
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const { username } = params;
@@ -115,10 +120,10 @@ export default function PublicProfile() {
 
   if (!profile || (!profile.privacy?.isPublic && !profile.isOwner)) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-muted/30 p-4">
-        <Card className="w-full max-w-md rounded-xl text-center shadow-none">
+      <div className="karatu-profile-empty flex min-h-[70vh] items-center justify-center p-4">
+        <Card className="profile-empty-card w-full max-w-md rounded-xl text-center shadow-none">
           <CardHeader className="items-center">
-            <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-muted">
+            <div className="profile-empty-icon mb-2 flex size-12 items-center justify-center rounded-full bg-muted">
               <LockKeyhole className="size-5 text-muted-foreground" />
             </div>
             <CardTitle>{profile ? "This profile is private" : "Profile not found"}</CardTitle>
@@ -147,41 +152,45 @@ export default function PublicProfile() {
   const userId = "userId" in profile ? profile.userId : null;
 
   return (
-    <main className="min-h-[calc(100vh-3rem)] bg-muted/30 px-4 py-6 sm:px-6 lg:py-8">
-      <div className="mx-auto max-w-5xl space-y-5">
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
+    <main className="karatu-profile-page min-h-[calc(100vh-3rem)] px-4 py-6 sm:px-6 lg:py-8">
+      <div className="profile-content mx-auto flex max-w-6xl flex-col gap-5">
+        <Button asChild variant="ghost" size="sm" className="profile-back-link -ml-2">
           <Link to={profile.isOwner ? "/students" : "/discover"}>
             <ArrowLeft />
             {profile.isOwner ? "Back to dashboard" : "Discover students"}
           </Link>
         </Button>
 
-        <Card className="overflow-hidden rounded-xl py-0 shadow-sm">
-          <div className="relative h-36 overflow-hidden bg-primary/10 sm:h-48">
+        <Card className="profile-identity-card overflow-hidden rounded-xl py-0 shadow-sm">
+          <div className="profile-cover relative h-36 overflow-hidden bg-primary/10 sm:h-52">
             {"coverImageUrl" in profile && profile.coverImageUrl ? (
               <img src={profile.coverImageUrl} alt="" className="size-full object-cover" />
             ) : (
               <>
-                <div className="absolute -right-10 -top-24 size-72 rounded-full border border-primary/10" />
-                <div className="absolute -right-2 -top-16 size-56 rounded-full border border-primary/10" />
-                <div className="absolute -bottom-36 left-1/4 size-72 rounded-full bg-primary/5" />
+                <div className="profile-cover-orbit profile-cover-orbit--one" />
+                <div className="profile-cover-orbit profile-cover-orbit--two" />
+                <div className="profile-cover-sun" />
+                <div className="profile-cover-note" aria-hidden="true">
+                  <span>{profile.level === "olevel" ? "O-Level" : "A-Level"}</span>
+                  <strong>{"targetExamYear" in profile && profile.targetExamYear ? profile.targetExamYear : "GCE"}</strong>
+                </div>
               </>
             )}
           </div>
 
-          <CardContent className="relative px-5 pb-6 sm:px-8 sm:pb-8">
-            <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-              <Avatar className="size-24 border-4 border-background shadow-sm sm:size-28">
+          <CardContent className="profile-identity-content relative px-5 pb-6 sm:px-8 sm:pb-8">
+            <div className="profile-identity-row -mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+              <Avatar className="profile-avatar size-24 border-4 border-background shadow-sm sm:size-28">
                 <AvatarImage
                   src={profile.avatarUrl || undefined}
                   alt={profile.displayName}
                 />
-                <AvatarFallback className="bg-primary/10 text-2xl font-semibold text-primary">
+                <AvatarFallback className="profile-avatar-fallback text-2xl font-semibold">
                   {profile.displayName.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
 
-              <div className="flex gap-2 sm:pb-1">
+              <div className="profile-actions flex gap-2 sm:pb-1" role="group" aria-label="Profile actions">
                 {profile.canEdit ? (
                   <Button asChild>
                     <Link to="/profile/settings">
@@ -205,33 +214,33 @@ export default function PublicProfile() {
               </div>
             </div>
 
-            <div className="mt-4 space-y-3">
+            <div className="profile-summary mt-4 space-y-3">
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                <h1 className="profile-display-name text-2xl font-semibold tracking-tight sm:text-3xl">
                   {profile.displayName}
                 </h1>
-                <p className="mt-1 text-sm text-muted-foreground">@{profile.username}</p>
+                <p className="profile-username mt-1 text-sm text-muted-foreground">@{profile.username}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">
+              <div className="profile-meta flex flex-wrap items-center gap-2">
+                <Badge variant="secondary" className="profile-meta-badge profile-meta-level">
                   <GraduationCap />
                   {profile.level === "olevel" ? "O-Level" : "A-Level"}
                 </Badge>
                 {"school" in profile && profile.school && (
-                  <Badge variant="outline">
+                  <Badge variant="outline" className="profile-meta-badge">
                     <School />
                     {profile.school}
                   </Badge>
                 )}
                 {"region" in profile && profile.region && (
-                  <Badge variant="outline" className="capitalize">
+                  <Badge variant="outline" className="profile-meta-badge capitalize">
                     <MapPin />
                     {profile.region.replaceAll("_", " ")}
                   </Badge>
                 )}
                 {joinDate && (
-                  <Badge variant="outline">
+                  <Badge variant="outline" className="profile-meta-badge profile-meta-joined">
                     <CalendarDays />
                     Joined {joinDate}
                   </Badge>
@@ -239,7 +248,7 @@ export default function PublicProfile() {
               </div>
 
               {"bio" in profile && profile.bio && (
-                <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+                <p className="profile-bio max-w-3xl text-sm leading-6 text-muted-foreground">
                   {profile.bio}
                 </p>
               )}
@@ -247,11 +256,11 @@ export default function PublicProfile() {
           </CardContent>
         </Card>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)]">
-          <Card className="rounded-xl shadow-none">
-            <CardHeader>
-              <CardTitle>Study focus</CardTitle>
-              <CardDescription>
+        <div className="profile-panels grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(260px,0.7fr)]">
+          <Card className="profile-panel profile-study-panel rounded-xl shadow-none">
+            <CardHeader className="profile-panel-header">
+              <CardTitle className="profile-panel-title">Study focus</CardTitle>
+              <CardDescription className="profile-panel-description">
                 {"targetExamYear" in profile && profile.targetExamYear
                   ? `Preparing for the ${profile.targetExamYear} exam`
                   : "Subjects and goals"}
@@ -261,15 +270,15 @@ export default function PublicProfile() {
               {profile.privacy?.showSubjects &&
               "subjects" in profile &&
               profile.subjects?.length ? (
-                <div className="flex flex-wrap gap-2">
+                <div className="profile-subject-list flex flex-wrap gap-2">
                   {profile.subjects.map((subject: string) => (
-                    <Badge key={subject} variant="secondary" className="px-2.5 py-1">
+                    <Badge key={subject} variant="secondary" className="profile-subject-badge px-2.5 py-1">
                       {subject}
                     </Badge>
                   ))}
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">
+                <p className="profile-empty-copy text-sm text-muted-foreground">
                   {profile.isOwner
                     ? "Add your subjects in settings to make your study focus visible here."
                     : "This student hasn’t shared their subjects."}
@@ -283,12 +292,12 @@ export default function PublicProfile() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-xl shadow-none">
-            <CardHeader>
-              <CardTitle>Connections</CardTitle>
-              <CardDescription>Students you may know</CardDescription>
+          <Card className="profile-panel profile-connections-panel rounded-xl shadow-none">
+            <CardHeader className="profile-panel-header">
+              <CardTitle className="profile-panel-title">Connections</CardTitle>
+              <CardDescription className="profile-panel-description">Students you may know</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="profile-connections-content space-y-4">
               <MutualConnections targetUsername={profile.username} />
               {!profile.isOwner && (
                 <p className="text-xs leading-5 text-muted-foreground">
