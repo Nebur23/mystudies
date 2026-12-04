@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { CreateLearningProgressDto } from './dto/create-learning-progress.dto.js';
 import { UpdateLearningProgressDto } from './dto/update-learning-progress.dto.js';
 import { CurrentLearningProgressDto } from './dto/current-user-progress-per-course.dto.js';
+import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { DATABASE_CONNECTION } from '../database/database.connection.js';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { courseLesson, courseModule, userLessonProgress } from '../db/schema.js';
@@ -23,9 +24,10 @@ export class LearningProgressService {
     return `This action returns all learningProgress`;
   }
 
-  async findUserProgressPerCourse(currentUserProgressPerCourseDto: CurrentLearningProgressDto) {
-
-    const { courses, session } = currentUserProgressPerCourseDto;
+  async findUserProgressPerCourse(
+    courses: CurrentLearningProgressDto['courses'],
+    session: UserSession,
+  ) {
 
        // Fetch User Progress for ALL lessons in these courses
     // (Efficient single query instead of N+1)

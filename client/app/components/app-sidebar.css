@@ -1,0 +1,204 @@
+.karatu-student-sidebar {
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--home-ink);
+  --sidebar-primary: var(--home-cobalt);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #edf2ff;
+  --sidebar-accent-foreground: var(--home-cobalt);
+  --sidebar-border: var(--home-rule);
+  --sidebar-ring: var(--home-cobalt);
+  --font-heading: "Fredoka", sans-serif;
+
+  font-family: "Nunito Sans", sans-serif;
+}
+
+.karatu-student-sidebar [data-slot="sidebar-inner"] {
+  background: var(--sidebar);
+}
+
+.karatu-student-sidebar-header {
+  border-bottom: 1px solid var(--home-rule);
+  padding: 1rem 1rem 0.85rem;
+}
+
+.karatu-student-sidebar-brand {
+  min-height: 3rem;
+  justify-content: flex-start;
+  border-radius: 0.8rem;
+}
+
+.karatu-student-sidebar-content {
+  padding-top: 0.5rem;
+}
+
+.karatu-student-sidebar [data-slot="sidebar-group-label"] {
+  padding-left: 0.75rem;
+  color: var(--home-muted);
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.karatu-student-sidebar [data-sidebar="menu-button"] {
+  position: relative;
+  min-height: 2.85rem;
+  border-radius: 0.85rem;
+  color: var(--home-ink);
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.karatu-student-sidebar [data-sidebar="menu-button"]:hover:not([data-active="true"]) {
+  background: #f3f7fd;
+  color: var(--home-cobalt);
+}
+
+.karatu-student-sidebar [data-sidebar="menu-button"][data-active="true"] {
+  background: #edf2ff;
+  color: var(--home-cobalt);
+  font-weight: 800;
+}
+
+.karatu-student-sidebar [data-sidebar="menu-button"][data-active="true"]::before {
+  position: absolute;
+  top: 0.65rem;
+  bottom: 0.65rem;
+  left: 0;
+  width: 3px;
+  border-radius: 0 999px 999px 0;
+  background: var(--home-cobalt);
+  content: "";
+}
+
+.karatu-student-sidebar [data-slot="sidebar-footer"] {
+  border-top: 1px solid var(--home-rule);
+  padding: 0.85rem;
+}
+
+.karatu-sidebar-user-button {
+  min-height: 3.5rem;
+  border-radius: 0.9rem;
+}
+
+.karatu-sidebar-user-avatar {
+  border: 1px solid var(--home-rule);
+  background: #edf2ff;
+}
+
+.karatu-sidebar-user-fallback {
+  background: #edf2ff;
+  color: var(--home-cobalt);
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+}
+
+.karatu-nav-user-menu {
+  border: 1px solid var(--home-rule);
+  background: #ffffff;
+  font-family: "Nunito Sans", sans-serif;
+}
+
+.karatu-nav-user-profile {
+  border-radius: 0.9rem;
+  background: #f3f8ff;
+}
+
+.karatu-nav-user-item {
+  min-height: 2.75rem;
+  border-radius: 0.8rem;
+  color: var(--home-ink);
+  font-family: "Nunito Sans", sans-serif;
+  font-weight: 650;
+}
+
+.karatu-nav-user-item:hover,
+.karatu-nav-user-item:focus-visible {
+  background: #edf2ff;
+  color: var(--home-cobalt);
+}
+
+.karatu-nav-user-signout {
+  color: #b94f3b;
+}
+
+.karatu-nav-user-signout:hover,
+.karatu-nav-user-signout:focus-visible {
+  background: #fff0eb;
+  color: #a63d2b;
+}
+
+.karatu-student-shell {
+  --background: var(--home-mist);
+  --foreground: var(--home-ink);
+}
+
+.dark .karatu-student-sidebar {
+  --sidebar: #172d40;
+  --sidebar-foreground: #f3f8ff;
+  --sidebar-primary: #82a2ff;
+  --sidebar-primary-foreground: #122537;
+  --sidebar-accent: #223b61;
+  --sidebar-accent-foreground: #dce5ff;
+  --sidebar-border: #355069;
+  --sidebar-ring: #82a2ff;
+  --home-ink: #f3f8ff;
+  --home-muted: #bdcbd8;
+  --home-rule: #355069;
+  --home-cobalt: #82a2ff;
+}
+
+.dark .karatu-student-sidebar [data-sidebar="menu-button"]:hover:not([data-active="true"]) {
+  background: #20394f;
+}
+
+.dark .karatu-student-sidebar [data-sidebar="menu-button"][data-active="true"] {
+  background: #223b61;
+}
+
+.dark .karatu-sidebar-user-avatar,
+.dark .karatu-sidebar-user-fallback {
+  border-color: #355069;
+  background: #223b61;
+  color: #dce5ff;
+}
+
+.dark .karatu-nav-user-menu {
+  border-color: #355069;
+  background: #192f42;
+  color: #f3f8ff;
+}
+
+.dark .karatu-nav-user-profile {
+  background: #20394f;
+}
+
+.dark .karatu-nav-user-item {
+  color: #f3f8ff;
+}
+
+.dark .karatu-nav-user-item:hover,
+.dark .karatu-nav-user-item:focus-visible {
+  background: #223b61;
+  color: #dce5ff;
+}
+
+.dark .karatu-nav-user-signout {
+  color: #ffad98;
+}
+
+.dark .karatu-nav-user-signout:hover,
+.dark .karatu-nav-user-signout:focus-visible {
+  background: #472e2c;
+  color: #ffc0af;
+}
+
+.dark .karatu-student-shell {
+  --background: #122537;
+  --foreground: #f3f8ff;
+}
+
+@media (max-width: 767px) {
+  .karatu-student-sidebar-header {
+    padding-top: 1.25rem;
+  }
+}

@@ -1,0 +1,61 @@
+.study-illustration {
+  position: relative;
+  width: 100%;
+}
+
+.study-illustration-scene {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.study-illustration-chip {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid var(--home-rule);
+  border-radius: 999px;
+  background: var(--home-paper);
+  padding: 0.65rem 0.9rem;
+  box-shadow: 0 12px 28px -20px rgb(21 50 75 / 55%);
+  color: var(--home-ink);
+  font-size: 0.8rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.study-illustration-chip svg {
+  flex: none;
+  color: var(--home-cobalt);
+}
+
+.study-illustration-chip--level {
+  top: 8%;
+  right: 0;
+  transform: rotate(2deg);
+}
+
+.study-illustration-chip--practice {
+  bottom: 8%;
+  left: 0;
+  transform: rotate(-2deg);
+}
+
+@media (max-width: 640px) {
+  .study-illustration-chip {
+    min-height: 2.5rem;
+    padding: 0.55rem 0.7rem;
+    font-size: 0.72rem;
+  }
+
+  .study-illustration-chip--level {
+    right: -0.25rem;
+  }
+
+  .study-illustration-chip--practice {
+    left: -0.25rem;
+  }
+}

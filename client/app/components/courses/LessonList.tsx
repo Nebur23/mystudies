@@ -57,7 +57,7 @@ export function LessonList({ modules, progressMap, activeLessonId, onSelectLesso
     mod.lessons.reduce((acc, l) => acc + (l.duration ?? 0), 0);
 
   return (
-    <div className="space-y-3">
+    <div className="course-detail-module-list flex flex-col gap-3">
       {modules.map(mod => {
         const isOpen        = openModuleIds.has(mod.id);
         const completedCount = mod.lessons.filter(l => progressMap[l.id]?.completed).length;
@@ -65,13 +65,13 @@ export function LessonList({ modules, progressMap, activeLessonId, onSelectLesso
         const allDone       = completedCount === totalCount && totalCount > 0;
 
         return (
-          <div key={mod.id} className="overflow-hidden rounded-xl border border-border bg-card">
+          <div key={mod.id} className="course-detail-module overflow-hidden rounded-xl border border-border bg-card">
             <button
               type="button"
               onClick={() => toggleModule(mod.id)}
               aria-expanded={isOpen}
               aria-controls={`module-lessons-${mod.id}`}
-              className="flex min-h-16 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+              className="course-detail-module-toggle flex min-h-16 w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
             >
               <div className="flex items-center gap-3">
                 <div className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
@@ -130,7 +130,7 @@ export function LessonList({ modules, progressMap, activeLessonId, onSelectLesso
                       type="button"
                       onClick={() => onSelectLesson(lesson.id)}
                       aria-current={isActive ? "step" : undefined}
-                      className={`flex min-h-16 w-full items-center gap-3 border-l-2 px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
+                      className={`course-detail-lesson-row flex min-h-16 w-full items-center gap-3 border-l-2 px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
                         isActive
                           ? "border-l-primary bg-primary/5"
                           : "border-l-transparent hover:bg-muted/50"

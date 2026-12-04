@@ -84,12 +84,12 @@ export function ResourceCard({ resource, isBookmarked, onBookmarkToggle }: Props
 
   return (
     <div
-      className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
+      className="library-resource-card group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md"
     >
       <div className="flex gap-4 p-4 sm:gap-5 sm:p-5">
 
         {/* Icon / thumbnail */}
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted sm:h-20 sm:w-20">
+        <div className="library-resource-thumbnail flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted sm:h-20 sm:w-20">
           {resource.thumbnailUrl ? (
             <img
               src={resource.thumbnailUrl}
@@ -108,7 +108,7 @@ export function ResourceCard({ resource, isBookmarked, onBookmarkToggle }: Props
           {/* Title + bookmark */}
           <div className="flex items-start gap-2">
             <h3
-              className="line-clamp-2 flex-1 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-base"
+              className="library-resource-title line-clamp-2 flex-1 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-base"
             >
               {resource.title}
             </h3>
@@ -116,7 +116,7 @@ export function ResourceCard({ resource, isBookmarked, onBookmarkToggle }: Props
               type="button"
               onClick={handleBookmark}
               disabled={isBookmarking}
-              className={`shrink-0 rounded-lg p-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`library-resource-bookmark flex size-11 shrink-0 items-center justify-center rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 optimisticBookmarked
                   ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:bg-primary/10 hover:text-primary"
@@ -133,7 +133,7 @@ export function ResourceCard({ resource, isBookmarked, onBookmarkToggle }: Props
           )}
 
           {/* Badges */}
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <div className="library-resource-badges mt-2 flex flex-wrap items-center gap-1.5">
             <span className={`rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wide ${LEVEL_STYLE[resource.level] ?? LEVEL_STYLE.both}`}>
               {resource.level === "olevel" ? "O-Level" : resource.level === "alevel" ? "A-Level" : "Both"}
             </span>
@@ -163,7 +163,7 @@ export function ResourceCard({ resource, isBookmarked, onBookmarkToggle }: Props
           )}
 
           {/* Meta + actions */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
+          <div className="library-resource-footer mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
             <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1.5">
                 <Download size={10} /> {resource.downloadCount.toLocaleString()}
@@ -174,7 +174,7 @@ export function ResourceCard({ resource, isBookmarked, onBookmarkToggle }: Props
             <div className="flex items-center gap-1.5">
               <Link
                 to={`/library/${resource.slug}`}
-                className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="library-resource-action flex min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <FileText size={10} /> Info
               </Link>
@@ -182,7 +182,7 @@ export function ResourceCard({ resource, isBookmarked, onBookmarkToggle }: Props
               {resource.fileType === "pdf" ? (
                 <Link
                   to={`/library/${resource.slug}/view`}
-                  className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-[11px] font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="library-resource-action flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-bold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   <BookOpen size={10} /> View
                 </Link>

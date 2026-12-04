@@ -178,9 +178,7 @@ export default defineConfig(({ mode }) => {
             },
           },
 
-          // 4. UploadThing PDFs (via proxy route) — CacheFirst
-          //    Proxy URL: /api/library/proxy/<key>
-          //    Heavy files — cache once, serve forever
+          // 4. Authenticated PDF content only — cache by session, with bounded storage.
           {
             urlPattern: /\/api\/library\/proxy\/.+/,
             handler:    "CacheFirst",
@@ -195,37 +193,7 @@ export default defineConfig(({ mode }) => {
             },
           },
 
-          // 5. Library listing page — StaleWhileRevalidate, 10 min
-          {
-            urlPattern: /\/library(\?.*)?$/,
-            handler:    "StaleWhileRevalidate",
-            options: {
-              cacheName:  "page-library",
-              expiration: { maxEntries: 5, maxAgeSeconds: 10 * 60 },
-            },
-          },
-
-          // 6. Library detail pages — StaleWhileRevalidate, 5 min
-          {
-            urlPattern: /\/library\/.+/,
-            handler:    "StaleWhileRevalidate",
-            options: {
-              cacheName:  "page-library-detail",
-              expiration: { maxEntries: 50, maxAgeSeconds: 5 * 60 },
-            },
-          },
-
-          // 7. Courses pages — StaleWhileRevalidate, 1 hour
-          {
-            urlPattern: /\/courses(\/.*)?(\?.*)?$/,
-            handler:    "StaleWhileRevalidate",
-            options: {
-              cacheName:  "page-courses",
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 },
-            },
-          },
-
-          // 8. Practice (static JSON) — CacheFirst, 1 day
+          // 5. Practice (static JSON) — CacheFirst, 1 day
           {
             urlPattern: /\/data\/questions\/.+\.json$/,
             handler:    "CacheFirst",
@@ -238,18 +206,13 @@ export default defineConfig(({ mode }) => {
             },
           },
 
-          // 9. API endpoints — NetworkFirst, 5s timeout, fallback to cache
+          // 6. API endpoints — never serve stale authenticated data from cache.
           {
             urlPattern: /\/api\/.*/,
-            handler:    "NetworkFirst",
-            options: {
-              cacheName:            "api-responses",
-              networkTimeoutSeconds: 5,
-              expiration: { maxEntries: 50, maxAgeSeconds: 5 * 60 },
-            },
+            handler:    "NetworkOnly",
           },
 
-          // 10. Feed — NetworkOnly (real-time, never stale)
+          // 7. Feed — NetworkOnly (real-time, never stale)
           {
             urlPattern: /\/feed(\?.*)?$/,
             handler:    "NetworkOnly",

@@ -1,8 +1,10 @@
-import { useState, useRef, type Key } from "react";
+import { useState, useRef } from "react";
 import { useLoaderData, useRevalidator, Link } from "react-router";
 import { usePostHog } from "@posthog/react";
-import { LatexText, SolutionRenderer } from "~/components/Tex";
+import { LatexText } from "~/components/Tex";
+import { RichQuizContent } from "~/components/practice/RichQuizContent";
 import type { Route } from "./+types/practice.$paperId";
+import type { PracticeFigure } from "~/db/schema/quiz";
 import { Button } from "~/components/ui/button";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { Badge } from "~/components/ui/badge";
@@ -10,50 +12,24 @@ import { Loader2, ChevronRight, BookOpen, Trophy, RotateCcw, AlertTriangle, Chec
 import { toast } from "sonner";
 import { parsePaperId } from "~/utils/paperId";
 import { Pressable } from "~/components/ui/Pressable";
+import { getPublishedPracticePaper } from "~/lib/practice-papers.server";
+import { requireAuth } from "~/lib/auth-client";
+import "../students/student-pages.css";
 
-// ── Loader ────────────────────────────────────────────────────────────────────
-export async function clientLoader({ params }: Route.LoaderArgs) {
+export function headers() {
+  return { "Cache-Control": "private, no-store" };
+}
+
+export async function loader({ params, request }: Route.LoaderArgs) {
+  await requireAuth(request);
   const { paperId } = params;
   const parsed = parsePaperId(paperId);
   if (!parsed) throw new Response("Invalid paper ID", { status: 400 });
 
-  try {
-    const response = await fetch(
-      `/data/questions/${parsed.level}/${parsed.subject}/${parsed.year}/${parsed.paper}.json`
-    );
+  const normalizedPaperId = `${parsed.level}-${parsed.subject}-${parsed.year}-${parsed.paper}`;
+  const storedPaper = await getPublishedPracticePaper(normalizedPaperId);
 
-    // ✅ Paper not found — return structured "not found" instead of crashing
-    if (!response.ok) {
-      return {
-        ...parsed,
-        questions: null,
-        notFound: true,
-        meta: { title: `${parsed.subject} ${parsed.year}`, description: "" },
-      };
-    }
-
-    const questions = await response.json();
-
-    // ✅ Empty or malformed JSON
-    if (!Array.isArray(questions) || questions.length === 0) {
-      return {
-        ...parsed,
-        questions: null,
-        notFound: true,
-        meta: { title: `${parsed.subject} ${parsed.year}`, description: "" },
-      };
-    }
-
-    return {
-      ...parsed,
-      questions,
-      notFound: false,
-      meta: {
-        title: `${parsed.subject} — ${parsed.year} ${parsed.paper}`,
-        description: `Practice ${parsed.level} ${parsed.subject} past paper`,
-      },
-    };
-  } catch {
+  if (!storedPaper) {
     return {
       ...parsed,
       questions: null,
@@ -61,6 +37,22 @@ export async function clientLoader({ params }: Route.LoaderArgs) {
       meta: { title: `${parsed.subject} ${parsed.year}`, description: "" },
     };
   }
+
+  return {
+    ...parsed,
+    paperId: normalizedPaperId,
+    questions: storedPaper.questions.map(({ id, question, options, questionFigures }) => ({
+      id,
+      question,
+      options,
+      questionFigures: questionFigures ?? [],
+    })),
+    notFound: false,
+    meta: {
+      title: `${parsed.subject} — ${parsed.year} ${parsed.paper}`,
+      description: `Practice ${parsed.level} ${parsed.subject} past paper`,
+    },
+  };
 }
 
 export function meta({ data }: Route.MetaArgs) {
@@ -72,12 +64,17 @@ export function meta({ data }: Route.MetaArgs) {
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Question {
-  id: Key;
+  id: string | number;
   question: string;
   options: string[];
+  questionFigures: PracticeFigure[];
+}
+
+type AnswerReview = {
   correctAnswer: number;
   solution: string;
-}
+  solutionFigures: PracticeFigure[];
+};
 
 type AnswerState = "unanswered" | "correct" | "wrong";
 
@@ -87,6 +84,7 @@ type QuizState = {
   showResults: boolean;
   answers: number[];          // selected index per question
   answerStates: AnswerState[];
+  answerReviews: AnswerReview[];
   showSolution: boolean;
   startTime: number;
 };
@@ -100,11 +98,11 @@ function PaperHeader({
   const subjectLabel = subject.replace(/[_-]+/g, " ").replace(/\b\w/g, character => character.toUpperCase());
 
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2">
+    <div className="practice-paper-header mb-6 flex flex-wrap items-center gap-2">
       <Pressable
         as={Link}
         to="/practice"
-        className="mr-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg pr-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="practice-back-link mr-1 inline-flex min-h-10 items-center gap-1.5 rounded-lg pr-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <ArrowLeft size={15} aria-hidden="true" /> Back to practice
       </Pressable>
@@ -122,8 +120,8 @@ function PaperNotFound({
   subject, level, year, paper,
 }: { subject: string; level: string; year: number; paper: string }) {
   return (
-    <main className="flex min-h-[70vh] items-center justify-center bg-background px-4 py-10">
-      <Card className="w-full max-w-lg rounded-2xl border-border shadow-sm">
+    <main className="karatu-practice-session flex min-h-[70vh] items-center justify-center px-4 py-10">
+      <Card className="practice-empty-state w-full max-w-lg rounded-2xl border-border shadow-sm">
         <CardContent className="space-y-4 pb-8 pt-8 text-center sm:px-8">
           <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-amber-100 text-amber-700">
             <AlertTriangle size={25} aria-hidden="true" />
@@ -151,10 +149,11 @@ function PaperNotFound({
 
 // ── Main component ────────────────────────────────────────────────────────────
 export default function Practice() {
-  const data = useLoaderData<typeof clientLoader>();
+  const data = useLoaderData<typeof loader>();
   const revalidator = useRevalidator();
   const posthog = usePostHog();
   const quizStartedRef = useRef(false);
+  const answerCheckInFlight = useRef(false);
 
   const [quizState, setQuizState] = useState<QuizState>({
     currentQuestion: 0,
@@ -162,9 +161,12 @@ export default function Practice() {
     showResults: false,
     answers: [],
     answerStates: [],
+    answerReviews: [],
     showSolution: false,
     startTime: Date.now(),
   });
+  const [isCheckingAnswer, setIsCheckingAnswer] = useState(false);
+  const [checkingAnswerIndex, setCheckingAnswerIndex] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [scoreSubmitted, setScoreSubmitted] = useState(false);
 
@@ -185,12 +187,15 @@ export default function Practice() {
   const progress = ((quizState.currentQuestion + 1) / questions.length) * 100;
   const currentAnswer = quizState.answerStates[quizState.currentQuestion];
   const hasAnswered = currentAnswer !== undefined && currentAnswer !== "unanswered";
+  const currentReview = quizState.answerReviews[quizState.currentQuestion];
 
   // ── Handlers ────────────────────────────────────────────────────────────────
 
-  // ✅ Answer is submitted — feedback shown, solution unlocked, Next button appears
-  const handleAnswer = (selectedIndex: number) => {
-    if (hasAnswered) return; // prevent double-answer
+  const handleAnswer = async (selectedIndex: number) => {
+    if (hasAnswered || answerCheckInFlight.current) return;
+    answerCheckInFlight.current = true;
+    setCheckingAnswerIndex(selectedIndex);
+    setIsCheckingAnswer(true);
 
     if (!quizStartedRef.current) {
       quizStartedRef.current = true;
@@ -203,19 +208,47 @@ export default function Practice() {
       });
     }
 
-    const isCorrect = selectedIndex === currentQ.correctAnswer;
-    const newAnswers = [...quizState.answers, selectedIndex];
-    const newAnswerState: AnswerState = isCorrect ? "correct" : "wrong";
-    const newStates = [...quizState.answerStates, newAnswerState];
-    const newScore = quizState.score + (isCorrect ? 1 : 0);
+    setIsCheckingAnswer(true);
+    try {
+      const response = await fetch("/api/quiz/answer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          paperId: data.paperId,
+          questionId: currentQ.id,
+          selectedIndex,
+        }),
+      });
+      if (!response.ok) throw new Error("Failed to check answer");
 
-    setQuizState(s => ({
-      ...s,
-      answers: newAnswers,
-      answerStates: newStates,
-      score: newScore,
-      showSolution: false,
-    }));
+      const result: {
+        isCorrect: boolean;
+        correctAnswer: number;
+        solution: string;
+        solutionFigures: PracticeFigure[];
+      } =
+        await response.json();
+      const newAnswerState: AnswerState = result.isCorrect ? "correct" : "wrong";
+      setQuizState((state) => ({
+        ...state,
+        answers: [...state.answers, selectedIndex],
+        answerStates: [...state.answerStates, newAnswerState],
+        answerReviews: [...state.answerReviews, {
+          correctAnswer: result.correctAnswer,
+          solution: result.solution,
+          solutionFigures: result.solutionFigures,
+        }],
+        score: state.score + Number(result.isCorrect),
+        showSolution: false,
+      }));
+    } catch {
+      setCheckingAnswerIndex(null);
+      toast.error("Couldn't check your answer. Please try again.");
+    } finally {
+      answerCheckInFlight.current = false;
+      setCheckingAnswerIndex(null);
+      setIsCheckingAnswer(false);
+    }
   };
 
   // ✅ Explicit Next button — user reviews feedback before moving
@@ -255,6 +288,7 @@ export default function Practice() {
       showResults: false,
       answers: [],
       answerStates: [],
+      answerReviews: [],
       showSolution: false,
       startTime: Date.now(),
     });
@@ -269,9 +303,11 @@ export default function Practice() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          quizId: `${year}/${level}/${subject}/${paper}`,
-          score: quizState.score,
-          totalQuestions: questions.length,
+          quizId: data.paperId,
+          answers: questions.map((question, index) => ({
+            questionId: question.id,
+            selectedIndex: quizState.answers[index],
+          })),
           timeSpent,
         }),
       });
@@ -303,9 +339,15 @@ export default function Practice() {
   function optionStyle(index: number): string {
     const base = "flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ";
     if (!hasAnswered) {
+      if (isCheckingAnswer && index === checkingAnswerIndex) {
+        return base + "cursor-wait border-primary bg-primary/5";
+      }
+      if (isCheckingAnswer) {
+        return base + "cursor-wait border-border bg-card opacity-60";
+      }
       return base + "border-border bg-card hover:border-primary/40 hover:bg-primary/5";
     }
-    if (index === currentQ.correctAnswer) {
+    if (index === currentReview?.correctAnswer) {
       return base + "border-emerald-500 bg-emerald-50 text-emerald-900";
     }
     if (index === quizState.answers[quizState.currentQuestion]) {
@@ -334,11 +376,11 @@ export default function Practice() {
             "text-rose-700";
 
     return (
-      <main className="min-h-screen bg-background px-4 py-6 pb-20 sm:px-6 sm:py-10">
+      <main className="karatu-practice-session min-h-screen px-4 py-6 pb-20 sm:px-6 sm:py-10">
         <div className="mx-auto max-w-3xl">
           <PaperHeader subject={subject} level={level} year={year} paper={paper} />
 
-          <Card className="overflow-hidden rounded-2xl border-border shadow-sm">
+          <Card className="practice-results-card overflow-hidden rounded-2xl border-border shadow-sm">
             <div className="h-1.5 bg-muted">
               <div className="h-full bg-secondary" style={{ width: `${percentage}%` }} />
             </div>
@@ -381,7 +423,7 @@ export default function Practice() {
             </CardContent>
           </Card>
 
-          <section className="mt-8 space-y-3">
+          <section className="practice-answer-review mt-8 space-y-3">
             <div className="flex items-end justify-between gap-3 px-1">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Answer review</h2>
@@ -393,9 +435,10 @@ export default function Practice() {
             </div>
             {(questions as Question[]).map((q, idx) => {
               const chosen = quizState.answers[idx];
-              const isCorrect = chosen === q.correctAnswer;
+              const review = quizState.answerReviews[idx];
+              const isCorrect = chosen === review?.correctAnswer;
               return (
-                <Card key={q.id} className={`rounded-xl shadow-none ${isCorrect ? "border-emerald-200 bg-emerald-50/30" : "border-rose-200 bg-rose-50/30"}`}>
+                <Card key={q.id} className={`practice-review-card rounded-xl shadow-none ${isCorrect ? "border-emerald-200 bg-emerald-50/30" : "border-rose-200 bg-rose-50/30"}`}>
                   <CardContent className="px-4 py-4 sm:px-5">
                     <div className="flex items-start gap-3">
                       <div className="mt-0.5 shrink-0">
@@ -417,7 +460,8 @@ export default function Practice() {
                         )}
                         <p className="text-xs text-muted-foreground">
                           Correct: <span className="font-medium text-emerald-800">
-                            {String.fromCharCode(65 + q.correctAnswer)}. <LatexText text={q.options[q.correctAnswer]} />
+                            {String.fromCharCode(65 + (review?.correctAnswer ?? 0))}.{" "}
+                            <LatexText text={q.options[review?.correctAnswer ?? 0]} />
                           </span>
                         </p>
                       </div>
@@ -434,12 +478,12 @@ export default function Practice() {
 
   // ── Quiz screen ──────────────────────────────────────────────────────────────
   return (
-    <main className="min-h-screen bg-background px-4 py-6 pb-20 sm:px-6 sm:py-10">
+    <main className="karatu-practice-session min-h-screen px-4 py-6 pb-20 sm:px-6 sm:py-10">
       <div className="mx-auto max-w-3xl">
         <PaperHeader subject={subject} level={level} year={year} paper={paper} />
 
-        <Card className="overflow-hidden rounded-2xl border-border shadow-sm">
-          <CardHeader className="space-y-4 border-b border-border bg-card px-5 pb-5 pt-5 sm:px-7 sm:pt-6">
+        <Card className="practice-question-card overflow-hidden rounded-2xl border-border shadow-sm">
+          <CardHeader className="practice-question-header space-y-4 border-b border-border bg-card px-5 pb-5 pt-5 sm:px-7 sm:pt-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Question</p>
@@ -467,24 +511,35 @@ export default function Practice() {
           </CardHeader>
 
           <CardContent className="space-y-6 px-5 py-6 sm:px-7 sm:py-8">
-            <div className="rounded-xl bg-muted/40 p-4 sm:p-5">
+            <div className="practice-question-prompt rounded-xl bg-muted/40 p-4 sm:p-5">
               <h2 className="text-base font-medium leading-7 text-foreground sm:text-lg sm:leading-8">
-                <LatexText text={currentQ.question} />
+                <RichQuizContent
+                  text={currentQ.question}
+                  figures={currentQ.questionFigures}
+                />
               </h2>
             </div>
 
-            <div className="space-y-3" role="group" aria-label="Answer choices">
+            <div
+              className="practice-answer-options space-y-3"
+              role="group"
+              aria-label="Answer choices"
+              aria-busy={isCheckingAnswer}
+            >
               {currentQ.options.map((option: string, index: number) => (
                 <button
                   key={index}
                   type="button"
-                  disabled={hasAnswered}
-                  aria-pressed={quizState.answers[quizState.currentQuestion] === index}
+                  disabled={hasAnswered || isCheckingAnswer}
+                  aria-pressed={
+                    quizState.answers[quizState.currentQuestion] === index
+                    || (isCheckingAnswer && checkingAnswerIndex === index)
+                  }
                   onClick={() => handleAnswer(index)}
-                  className={optionStyle(index)}
+                  className={`${optionStyle(index)} practice-answer-option`}
                 >
                   <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
-                    hasAnswered && index === currentQ.correctAnswer
+                    hasAnswered && index === currentReview?.correctAnswer
                       ? "bg-emerald-600 text-white"
                       : hasAnswered && index === quizState.answers[quizState.currentQuestion]
                         ? "bg-rose-600 text-white"
@@ -493,15 +548,33 @@ export default function Practice() {
                     {String.fromCharCode(65 + index)}
                   </span>
                   <span className="min-w-0 flex-1"><LatexText text={option} /></span>
-                  {hasAnswered && index === currentQ.correctAnswer && (
+                  {isCheckingAnswer && checkingAnswerIndex === index && (
+                    <Loader2
+                      size={17}
+                      aria-hidden="true"
+                      className="ml-auto shrink-0 animate-spin text-primary"
+                    />
+                  )}
+                  {hasAnswered && index === currentReview?.correctAnswer && (
                     <CheckCircle2 size={17} aria-hidden="true" className="ml-auto shrink-0 text-emerald-700" />
                   )}
-                  {hasAnswered && index === quizState.answers[quizState.currentQuestion] && index !== currentQ.correctAnswer && (
+                  {hasAnswered && index === quizState.answers[quizState.currentQuestion] && index !== currentReview?.correctAnswer && (
                     <XCircle size={17} aria-hidden="true" className="ml-auto shrink-0 text-rose-700" />
                   )}
                 </button>
               ))}
             </div>
+
+            {isCheckingAnswer && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex items-center justify-center gap-2 text-sm text-muted-foreground"
+              >
+                <Loader2 size={15} aria-hidden="true" className="animate-spin text-primary" />
+                Checking your answer…
+              </div>
+            )}
 
             {hasAnswered && (
               <div
@@ -534,10 +607,14 @@ export default function Practice() {
                 </button>
 
                 {quizState.showSolution && (
-                  <div className="rounded-xl border border-primary/10 bg-primary/5 p-4 sm:p-5">
+                  <div className="practice-explanation rounded-xl border border-primary/10 bg-primary/5 p-4 sm:p-5">
                     <h3 className="mb-2 text-sm font-semibold text-foreground">Explanation</h3>
                     <div className="text-sm leading-6 text-foreground/80">
-                      <SolutionRenderer solution={currentQ.solution} />
+                      <RichQuizContent
+                        text={currentReview?.solution ?? ""}
+                        figures={currentReview?.solutionFigures}
+                        variant="solution"
+                      />
                     </div>
                   </div>
                 )}

@@ -17,6 +17,7 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { DashboardSquare01Icon, Menu01Icon, ChartHistogramIcon, Folder01Icon, UserGroupIcon, Camera01Icon, File01Icon, Settings05Icon, HelpCircleIcon, SearchIcon, Database01Icon, Analytics01Icon, CommandIcon, Note01FreeIcons, Note01Icon, Video01FreeIcons } from "@hugeicons/core-free-icons"
 import Logo from "./logo"
 import type { CurrentUser } from "~/types"
+import "./app-sidebar.css"
 
 const data = {
   navMain: [
@@ -162,25 +163,25 @@ const data = {
 
 export function AppSidebar({currentUser, path, ...props }: React.ComponentProps<typeof Sidebar> & {currentUser: CurrentUser, path: string}) {
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
+    <Sidebar collapsible="offcanvas" className="karatu-student-sidebar" {...props}>
+      <SidebarHeader className="karatu-student-sidebar-header">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:p-1.5!"
+              className="karatu-student-sidebar-brand data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <Logo />
+              <Logo logo={{ alt: "Karatu home" }} className="h-10" />
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="karatu-student-sidebar-content">
         <NavMain path={path} items={data.navMain} />
         {/* <NavDocuments items={data.documents} />
         <NavSecondary items={data.navSecondary} className="mt-auto" /> */}
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="karatu-student-sidebar-footer">
         <NavUser user={{
           name: currentUser.name,
           email: currentUser.email,

@@ -50,7 +50,7 @@ export function LibraryFilterSheet({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="presentation">
+    <div className="library-filter-overlay fixed inset-0 z-50 flex items-end justify-center" role="presentation">
       <button
         type="button"
         className="absolute inset-0 cursor-default bg-black/30 backdrop-blur-sm"
@@ -62,7 +62,7 @@ export function LibraryFilterSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="library-filter-title"
-        className="relative flex max-h-[88vh] w-full max-w-lg flex-col rounded-t-3xl border border-border bg-card shadow-2xl"
+        className="library-filter-dialog relative flex max-h-[88vh] w-full max-w-lg flex-col rounded-t-3xl border border-border bg-card shadow-2xl"
       >
 
         {/* Handle */}
@@ -81,7 +81,7 @@ export function LibraryFilterSheet({
               </span>
             )}
           </div>
-          <button type="button" onClick={onClose} aria-label="Close filters" className="rounded-full p-2 transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={onClose} aria-label="Close filters" className="flex size-11 items-center justify-center rounded-full transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <X size={16} className="text-muted-foreground" />
           </button>
         </div>
@@ -91,16 +91,17 @@ export function LibraryFilterSheet({
 
           {/* Level */}
           <section>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Exam Level</p>
+            <p className="library-filter-label mb-3 text-sm font-bold text-foreground">Exam level</p>
             <div className="grid grid-cols-2 gap-2">
               {[{ v: "olevel", l: "O-Level", cls: "border-sky-400 bg-sky-50 text-sky-700" },
                 { v: "alevel", l: "A-Level", cls: "border-violet-400 bg-violet-50 text-violet-700" }].map(opt => (
                 <button
                   key={opt.v}
                   type="button"
+                  data-selected={local.level === opt.v}
                   aria-pressed={local.level === opt.v}
                   onClick={() => set("level", opt.v)}
-                  className={`flex items-center justify-between px-4 py-3 rounded-xl border text-sm font-semibold transition-all ${
+                  className={`library-filter-choice library-filter-level flex min-h-11 items-center justify-between rounded-xl border px-4 py-3 text-sm font-semibold transition-all ${
                     local.level === opt.v ? opt.cls : "border-border text-foreground hover:border-primary/40"
                   }`}
                 >
@@ -113,15 +114,16 @@ export function LibraryFilterSheet({
 
           {/* Resource type */}
           <section>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Resource Type</p>
+            <p className="library-filter-label mb-3 text-sm font-bold text-foreground">Resource type</p>
             <div className="grid grid-cols-2 gap-2">
               {categories.map(cat => (
                 <button
                   key={cat.id}
                   type="button"
+                  data-selected={local.category === cat.slug}
                   aria-pressed={local.category === cat.slug}
                   onClick={() => set("category", cat.slug)}
-                  className={`flex items-center justify-between px-3 py-2.5 rounded-xl border text-sm transition-all text-left ${
+                  className={`library-filter-choice flex min-h-11 items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm transition-all ${
                     local.category === cat.slug
                       ? "border-primary bg-primary/10 text-primary"
                       : "border-border text-foreground hover:border-primary/40"
@@ -139,15 +141,16 @@ export function LibraryFilterSheet({
 
           {/* Subject */}
           <section>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Subject</p>
+            <p className="library-filter-label mb-3 text-sm font-bold text-foreground">Subject</p>
             <div className="flex flex-wrap gap-2">
               {availableFilters.subjects.map(s => (
                 <button
                   key={s}
                   type="button"
+                  data-selected={local.subject === s}
                   aria-pressed={local.subject === s}
                   onClick={() => set("subject", s)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                  className={`library-filter-choice min-h-11 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
                     local.subject === s
                       ? "border-primary bg-primary/10 text-primary"
                       : "border-border text-muted-foreground hover:border-primary/40"
@@ -161,13 +164,14 @@ export function LibraryFilterSheet({
 
           {/* Year */}
           <section>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Year</p>
+            <p className="library-filter-label mb-3 text-sm font-bold text-foreground">Year</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
+                data-selected={!local.year}
                 aria-pressed={!local.year}
                 onClick={() => setLocal(l => ({ ...l, year: null }))}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+                className={`library-filter-choice min-h-11 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
                   !local.year ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"
                 }`}
               >
@@ -177,9 +181,10 @@ export function LibraryFilterSheet({
                 <button
                   key={y}
                   type="button"
+                  data-selected={local.year === String(y)}
                   aria-pressed={local.year === String(y)}
                   onClick={() => set("year", String(y))}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all font-mono ${
+                  className={`library-filter-choice min-h-11 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all ${
                     local.year === String(y)
                       ? "border-primary bg-primary/10 text-primary"
                       : "border-border text-muted-foreground hover:border-primary/40"

@@ -1,1 +1,39 @@
-1. Upgrade react router from v7 to v8
+# Release and MVP
+
+## Fix before expanding the public release
+
+- [x] **Correct caching for authenticated resources and pages.** Library/course pages now return `private, no-store`; Workbox no longer caches those pages or general API responses. PDF bytes remain in a separate, bounded `CacheFirst` service-worker cache; the proxy response is private and varies by session rather than being publicly CDN-cacheable.
+  - [ ] Verify PDF range loading, offline access, and logout/account-switch behavior in a browser. Revisit this cache if premium or per-user resource entitlements are introduced.
+- [ ] **Define course entitlement and role checks.** Course access is currently authenticated-only by design; add enrollment/payment and role-based authorization when those policies are ready, before relying on paid access. The temporary `GET /courses/one` test endpoint has been removed. The learning-progress endpoint now derives the user from Better Auth's `@Session()` context rather than trusting a session supplied in the request body.
+- [ ] **Settle premium resource access before charging users.** The entitlement check in `client/app/routes/api.library.download.ts` is commented out. Enforce access on the server or keep premium resources/payment unavailable until it is implemented.
+- [x] **Use a fresh cache policy for personalized library data.** Library list, detail, and PDF-reader routes now return `private, no-store`; bookmark/download state is no longer HTTP-cached with a five-minute freshness window.
+- [ ] **Verify and polish the core learner journeys:** course playback/resume/progress persistence; quiz load, answer, solution and score-save states; library search/filter, bookmark, download and PDF viewing. Check signed-in/out and mobile behavior.
+- [ ] **Increase practice content before making rankings prominent.** Practice papers now use PostgreSQL, with the current JSON moved to a private seed path; apply the migration and import it (`bun run db:migrate`, then `bun run db:import-practice-papers` from `client`). Keep rankings subdued until the question inventory is sufficient.
+  - [x] Add validated question/solution figure fields and `[[figure:id]]` placeholders; render multiple figures in the practice flow while keeping existing papers compatible.
+  - [x] Build an admin authoring page that accepts pasted/uploaded JSON and previews validated questions, choices, answers, and solutions before saving.
+  - [x] Add signed-in-only UploadThing figure uploads and associate multiple uploaded images with question/solution placeholders in the live preview.
+  - [x] Persist validated papers as drafts or published content; require sign-in for save/upload endpoints (role-based restriction is intentionally deferred).
+- [ ] **Make leaderboard scores trustworthy before promoting it.** `api.quiz.submit.ts` accepts client-submitted score and question totals; validate against the canonical paper/answers and reject invalid or duplicate submissions. Weekly/monthly points currently accumulate but are not reset or calculated from date-bounded attempts; implement real periods or launch all-time only.
+- [ ] **Restore a green validation baseline and run it in CI.** Client `bun run typecheck` currently reports the `Bun` type error in `client/app/db/baseline.ts` and the session `role` mismatch in `client/app/routes/profile/myprofile.tsx`. API `bun run test` currently has 2 failing learning-progress tests because the test modules do not provide `DATABASE_CONNECTION`. Add typecheck/tests to `.github/workflows/deploy.yml` before publishing images.
+- [ ] **Choose one schema/migration source of truth before more backend migrations.** Client and API contain separate Drizzle schema/migration trees, and `api/package.json` points `db:migrate` at missing `api/src/db/migrate.ts` while the client has a migration runner. Document which app owns applying production migrations and prevent schema drift.
+
+## Defer until core content and flows are solid
+
+- [ ] Upgrade React Router v7 to v8. This is not a release prerequisite; defer until the current flows are stable and the migration has a concrete benefit.
+- [ ] Decide whether practice resources should move to UploadThing. Keep static question JSON if it supports simple delivery/offline use; choose storage based on the content-authoring workflow rather than migrating for its own sake.
+- [ ] Fix and validate the library `/library/:slug/view` page.
+- [ ] Fix Better Auth email verification resend and password-reset email flows in NestJS.
+- [ ] Fix and reactivate the leaderboard after adding enough practice content and completing score validation; start with all-time if weekly/monthly periods are not ready.
+- [ ] Finish user profile CRUD and settings.
+- [ ] Add payment only after premium access/entitlement checks are complete.
+- [ ] Defer full PWA/offline polish and non-core social/feed features unless they are launch requirements. Keep any offline feature explicit and test behavior across sign-out, stale content, and limited storage.
+- [ ] Fix posthog
+- [ ] Implement Backoffice/admin side for courses, resources uploads and app analytics 
+-[ ] ui for help teacher to create questions for exams with capability to add school logos etc
+
+
+#Before MVP:
+- [ ] change name and logo
+- [ ] find good color palette
+- [ ] add app screenshoots in landing page
+- [ ] SEO

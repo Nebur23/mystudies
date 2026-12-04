@@ -34,6 +34,13 @@ export function NavUser({
     avatar: string
   }
 }) {
+  const initials = user.name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? "")
+    .join("")
+    .toUpperCase();
   const { isMobile } = useSidebar()
   const navigate = useNavigate()
   const [isSigningOut, setIsSigningOut] = useState(false)
@@ -61,11 +68,11 @@ export function NavUser({
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="karatu-sidebar-user-button data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="h-8 w-8 rounded-lg grayscale">
+              <Avatar className="karatu-sidebar-user-avatar size-10 rounded-xl">
                 <AvatarImage src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                <AvatarFallback className="karatu-sidebar-user-fallback rounded-xl">{initials}</AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
@@ -77,16 +84,16 @@ export function NavUser({
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            className="karatu-nav-user-menu w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-2xl"
             side={isMobile ? "bottom" : "right"}
             align="end"
             sideOffset={4}
           >
             <DropdownMenuLabel className="p-0 font-normal">
-              <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                <Avatar className="h-8 w-8 rounded-lg">
+              <div className="karatu-nav-user-profile flex items-center gap-3 px-2 py-2 text-left text-sm">
+                <Avatar className="karatu-sidebar-user-avatar size-10 rounded-xl">
                   <AvatarImage src={user.avatar} alt={user.name} />
-                  <AvatarFallback className="rounded-lg">CN</AvatarFallback>
+                  <AvatarFallback className="karatu-sidebar-user-fallback rounded-xl">{initials}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
@@ -98,13 +105,13 @@ export function NavUser({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem asChild>
+              <DropdownMenuItem className="karatu-nav-user-item" asChild>
                 <Link to="/profile/me">
                 <HugeiconsIcon icon={UserCircle02Icon} strokeWidth={2} />
                 Account
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
+              <DropdownMenuItem className="karatu-nav-user-item" asChild>
                 <Link to="/profile/settings">
                   <HugeiconsIcon icon={Settings05Icon} strokeWidth={2} />
                   Settings
@@ -112,7 +119,7 @@ export function NavUser({
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={handleSignOut} disabled={isSigningOut}>
+            <DropdownMenuItem className="karatu-nav-user-item karatu-nav-user-signout" onSelect={handleSignOut} disabled={isSigningOut}>
               <HugeiconsIcon icon={Logout01Icon} strokeWidth={2} />
               {isSigningOut ? "Logging out..." : "Log out"}
             </DropdownMenuItem>

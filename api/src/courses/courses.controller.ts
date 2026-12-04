@@ -30,15 +30,6 @@ export class CoursesController {
     return this.coursesService.findBySlug(slug, session);
   }
 
- // @Get(':id')
-  //findOne(@Param('id') id: string) 
-  @Get("/one")
-  findOne()
-  {
-    return this.coursesService.findOne(1);
-    //return this.coursesService.findOne(+id);
-  }
-
   @Patch(':id')
   update(@Param('id') id: string, @Body() updateCourseDto: UpdateCourseDto) {
     return this.coursesService.update(+id, updateCourseDto);

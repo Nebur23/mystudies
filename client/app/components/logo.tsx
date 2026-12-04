@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import LogoImg from "~/assets/yigil_logo-removebg-preview.png";
+import LogoImg from "~/assets/logo-h128.png";
 import { cn } from "~/lib/utils";
 
 export default function Logo( {logo, className} : {logo?: {src?: string, alt: string, url?: string}, className?: string}) {

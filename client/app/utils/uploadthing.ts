@@ -11,7 +11,7 @@ export const { useUploadThing, uploadFiles } =
 
 
 export function useCompressedUpload(
-  endpoint: "imageUploader" | "resourceUploader",
+  endpoint: "imageUploader" | "resourceUploader" | "practiceFigureUploader",
   callbacks?: Parameters<typeof useUploadThing>[1]
 ) {
   const ut = useUploadThing(endpoint, callbacks);

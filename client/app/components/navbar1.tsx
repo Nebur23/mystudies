@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { LayoutDashboard, Menu, X } from "lucide-react";
 import { Link, NavLink, useNavigation, useLocation } from "react-router";
 
-import LOGO from "~/assets/yigil_logo-removebg-preview.png";
+import LOGO from "~/assets/logo-h128.png";
 import { Button } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import Logo from "./logo";
@@ -159,7 +159,7 @@ function MobileDrawer({
   // ✅ Portal — renders directly into document.body, completely outside the
   // navbar's stacking context and container width constraints
   return createPortal(
-    <div className="fixed inset-0 z-[999] lg:hidden">
+    <div className="fixed inset-0 z-999 lg:hidden">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
@@ -223,7 +223,7 @@ const Navbar1 = ({
   className,
   unreadCount,
   currentUser,
-  logo = { url: "/", src: LOGO, alt: "logo", title: "" },
+  logo = { url: "/", src: LOGO, alt: "Karatu", title: "" },
   menu = DEFAULT_MENU,
   auth = {
     login: { title: "Log in", url: "/sign-in" },
@@ -249,8 +249,7 @@ const Navbar1 = ({
           <nav className="hidden lg:flex items-center justify-between">
             <div className="flex items-center gap-6 ">
               <Link to={logo.url} className="flex items-center gap-2 shrink-0">
-                <img src={logo.src} alt={logo.alt} className="h-13 dark:invert" />
-                <span className="text-base font-bold tracking-tight">{logo.title}</span>
+                <Logo logo={logo} />
               </Link>
             </div>
 
@@ -289,7 +288,7 @@ const Navbar1 = ({
             <div className="flex items-center gap-2">
               {user && (
                 <>
-                  <NotificationCenter initialUnreadCount={unreadCount} />
+                  {/* <NotificationCenter initialUnreadCount={unreadCount} /> */}
                   {dashboardUrl && (
                     <Button asChild size="sm">
                       <Link to={dashboardUrl}>
@@ -300,7 +299,7 @@ const Navbar1 = ({
                   )}
                 </>
               )}
-              {!user &&
+              {menu.length > 0 &&
                 <Button
                   variant="outline"
                   size="icon"
@@ -308,7 +307,7 @@ const Navbar1 = ({
                   aria-label="Open navigation menu"
                   aria-expanded={open}
                 >
-                  <Menu className="size-4" />
+                  <Menu className="size-4" aria-hidden="true" />
                 </Button>}
 
             </div>

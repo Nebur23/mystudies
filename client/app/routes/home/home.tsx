@@ -3,25 +3,24 @@ import { Features } from "./Features";
 import { Hero } from "./Hero";
 import CTASection from "./CTA";
 import type { Route } from "./+types/home";
-import { Statistics } from "./Statistics";
+import "./home.css";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "YIGIL | Learn better. Grow further." },
+    { title: "Karatu | GCE courses, practice, and study resources" },
     {
       name: "description",
-      content: "Prepare for your GCE exams with structured courses, focused practice, and a community built to help you keep learning.",
+      content: "Prepare for your GCE exams with focused video lessons, practice papers, and study resources in one place.",
     },
   ];
 }
 
 export default function Home() {
   return (
-    <div className="home-page min-h-screen md:px-12">
+    <div className="home-page">
       <Hero />
       <Features />
       <CTASection />
-      <Statistics />
       <Footer />
     </div>
   );

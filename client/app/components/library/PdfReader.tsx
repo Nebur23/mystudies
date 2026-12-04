@@ -20,6 +20,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { Document, Page } from "react-pdf";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import {
   ChevronLeft,
   ChevronRight,
@@ -58,8 +59,90 @@ const ZOOM_MAX = 3;
 const THUMB_WIDTH = 116; // px — sidebar thumbnail render width
 // Gap (px) reserved around each page card (top+bottom padding in the scroll area)
 const PAGE_GAP = 20;
-// Horizontal padding inside the scroll container (each side)
-const SCROLL_H_PAD = 12; // px on mobile; overridden on larger screens via JS
+const DEFAULT_PAGE_ASPECT_RATIO = 1 / Math.SQRT2;
+
+interface PageThumbnailProps {
+  pdf: PDFDocumentProxy;
+  pageNumber: number;
+  width: number;
+  active: boolean;
+  onSelect: () => void;
+}
+
+function PageThumbnail({
+  pdf,
+  pageNumber,
+  width,
+  active,
+  onSelect,
+}: PageThumbnailProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+
+  useEffect(() => {
+    const element = buttonRef.current;
+    if (!element) return;
+
+    if (!("IntersectionObserver" in window)) {
+      setIsNearViewport(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsNearViewport(entry.isIntersecting),
+      { rootMargin: "160px 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      data-thumb={pageNumber}
+      onClick={onSelect}
+      aria-label={`Go to page ${pageNumber}`}
+      aria-current={active ? "page" : undefined}
+      className={`pdf-page-thumbnail group flex w-full flex-col items-center gap-1 rounded-xl p-1.5 transition ${
+        active
+          ? "bg-primary shadow-sm"
+          : "hover:bg-stone-200/60 active:bg-stone-200"
+      }`}
+    >
+      <div
+        className={`overflow-hidden rounded-lg border bg-white ${
+          active ? "border-primary ring-1 ring-primary" : "border-border"
+        }`}
+      >
+        {isNearViewport ? (
+          <Page
+            pdf={pdf}
+            pageNumber={pageNumber}
+            width={width}
+            renderTextLayer={false}
+            renderAnnotationLayer={false}
+          />
+        ) : (
+          <div
+            className="bg-stone-50"
+            style={{
+              width,
+              aspectRatio: String(DEFAULT_PAGE_ASPECT_RATIO),
+            }}
+          />
+        )}
+      </div>
+      <span
+        className={`text-[11px] font-semibold tabular-nums ${
+          active ? "text-primary-foreground" : "text-muted-foreground"
+        }`}
+      >
+        {pageNumber}
+      </span>
+    </button>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Component
@@ -74,11 +157,15 @@ export default function PdfReader({ fileUrl, title }: Props) {
 
   // State
   const [mounted, setMounted] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [pageCount, setPageCount] = useState(0);
+  const [pdfDocument, setPdfDocument] = useState<PDFDocumentProxy | null>(null);
   const [activePage, setActivePage] = useState(1);
   const [inputPage, setInputPage] = useState("1");
   const [zoom, setZoom] = useState(1.0);
   const [containerWidth, setContainerWidth] = useState(0);
+  const [renderedPages, setRenderedPages] = useState<Set<number>>(() => new Set());
+  const [pageAspectRatios, setPageAspectRatios] = useState<Record<number, number>>({});
   const [loadError, setLoadError] = useState<string | null>(null);
   const [showThumbSheet, setShowThumbSheet] = useState(false); // mobile sheet
 
@@ -88,6 +175,24 @@ export default function PdfReader({ fileUrl, title }: Props) {
   // Hydration guard (react-pdf needs window)
   // ------------------------------------------------------------------
   useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const updateDesktopState = () => setIsDesktop(mediaQuery.matches);
+    updateDesktopState();
+    mediaQuery.addEventListener("change", updateDesktopState);
+    return () => mediaQuery.removeEventListener("change", updateDesktopState);
+  }, []);
+
+  useEffect(() => {
+    setPageCount(0);
+    setPdfDocument(null);
+    setActivePage(1);
+    setInputPage("1");
+    setRenderedPages(new Set());
+    setPageAspectRatios({});
+    setLoadError(null);
+  }, [proxyUrl]);
 
   // ------------------------------------------------------------------
   // Measure the scroll-container width so page cards fit exactly
@@ -103,55 +208,95 @@ export default function PdfReader({ fileUrl, title }: Props) {
 
   // ------------------------------------------------------------------
   // Derive the page render width so the card fits the container exactly.
-  // On mobile the horizontal padding is minimal (px-3 = 12 each side = 24).
-  // On desktop (containerWidth > 640) we use px-6 = 24 each side = 48.
+  // Keep the PDF inset from the viewer edges on both mobile and desktop.
   // The zoom multiplier is applied AFTER fitting the base width.
   // ------------------------------------------------------------------
-  const hPad = containerWidth > 640 ? 48 : 24; // total horizontal padding
+  const hPad = 48; // total horizontal padding
   // Base width fits 100% of the container at zoom=1; zoom scales from there.
   const basePageWidth = containerWidth > 0 ? Math.max(containerWidth - hPad, 200) : 600;
   // Cap so it doesn't go ultra-wide on huge monitors, but let zoom exceed it
   const pageRenderWidth = Math.min(basePageWidth, 960) * zoom;
 
   // ------------------------------------------------------------------
-  // Scroll-based active page detection (reliable across all zoom levels)
-  // Uses getBoundingClientRect relative to the scroll container top.
-  // The page whose top edge is closest to (and still below) the container
-  // top + a small threshold is the "active" one.
+  // Track the page crossing a reading line inside the PDF scroll container.
   // ------------------------------------------------------------------
   const updateActivePage = useCallback(() => {
     const container = scrollRef.current;
     if (!container || pageRefs.current.length === 0) return;
 
-    const containerTop = container.getBoundingClientRect().top;
-    // Threshold: we consider the page "active" when its top is within the
-    // top 40% of the visible scroll area.
-    const threshold = container.clientHeight * 0.4;
-
-    let best = 0;
+    const readingLine =
+      container.getBoundingClientRect().top + Math.min(container.clientHeight * 0.3, 240);
+    let bestPage = 1;
     let bestDist = Infinity;
 
     pageRefs.current.forEach((el, i) => {
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const dist = Math.abs(rect.top - containerTop);
-      if (rect.top - containerTop <= threshold && dist < bestDist) {
+      const dist =
+        readingLine < rect.top
+          ? rect.top - readingLine
+          : readingLine > rect.bottom
+            ? readingLine - rect.bottom
+            : 0;
+      if (dist < bestDist) {
         bestDist = dist;
-        best = i + 1;
+        bestPage = i + 1;
       }
     });
 
-    if (best > 0 && best !== activePage) {
-      setActivePage(best);
-    }
-  }, [activePage]);
+    setActivePage((currentPage) =>
+      currentPage === bestPage ? currentPage : bestPage,
+    );
+  }, []);
 
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     el.addEventListener("scroll", updateActivePage, { passive: true });
-    return () => el.removeEventListener("scroll", updateActivePage);
-  }, [updateActivePage]);
+    const resizeObserver = new ResizeObserver(updateActivePage);
+    resizeObserver.observe(el);
+    updateActivePage();
+    return () => {
+      el.removeEventListener("scroll", updateActivePage);
+      resizeObserver.disconnect();
+    };
+  }, [pageCount, updateActivePage]);
+
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root || pageCount === 0) return;
+    if (!("IntersectionObserver" in window)) {
+      setRenderedPages(new Set(Array.from({ length: pageCount }, (_, i) => i + 1)));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setRenderedPages((currentPages) => {
+          const nextPages = new Set(currentPages);
+          let changed = false;
+          for (const entry of entries) {
+            const pageNumber = Number((entry.target as HTMLElement).dataset.page);
+            if (!pageNumber) continue;
+            if (entry.isIntersecting && !nextPages.has(pageNumber)) {
+              nextPages.add(pageNumber);
+              changed = true;
+            } else if (!entry.isIntersecting && nextPages.delete(pageNumber)) {
+              changed = true;
+            }
+          }
+          return changed ? nextPages : currentPages;
+        });
+      },
+      { root, rootMargin: "100% 0px", threshold: 0 },
+    );
+
+    pageRefs.current.forEach((element) => {
+      if (element) observer.observe(element);
+    });
+
+    return () => observer.disconnect();
+  }, [pageCount]);
 
   // ------------------------------------------------------------------
   // Sync input and sidebar thumb whenever activePage changes
@@ -170,12 +315,27 @@ export default function PdfReader({ fileUrl, title }: Props) {
   // ------------------------------------------------------------------
   // Document load callback
   // ------------------------------------------------------------------
-  const onLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
-    setPageCount(numPages);
+  const onLoadSuccess = useCallback((pdf: PDFDocumentProxy) => {
+    setPdfDocument(pdf);
+    setPageCount(pdf.numPages);
     setActivePage(1);
     setInputPage("1");
-    pageRefs.current = Array(numPages).fill(null);
+    setRenderedPages(new Set());
+    pageRefs.current = Array(pdf.numPages).fill(null);
   }, []);
+
+  const onPageLoadSuccess = useCallback(
+    (pageNumber: number, page: PDFPageProxy) => {
+      const viewport = page.getViewport({ scale: 1 });
+      const aspectRatio = viewport.width / viewport.height;
+      setPageAspectRatios((current) =>
+        current[pageNumber] === aspectRatio
+          ? current
+          : { ...current, [pageNumber]: aspectRatio },
+      );
+    },
+    [],
+  );
 
   // ------------------------------------------------------------------
   // Navigation helpers
@@ -231,8 +391,7 @@ export default function PdfReader({ fileUrl, title }: Props) {
   // Render
   // ------------------------------------------------------------------
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
-      style={{ height: "calc(100dvh - 72px)" }}>
+    <div className="karatu-pdf-reader flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
 
       {/* ════════════════════════════════════════════════════════════
           TOP TOOLBAR
@@ -332,65 +491,30 @@ export default function PdfReader({ fileUrl, title }: Props) {
       {/* ════════════════════════════════════════════════════════════
           BODY — sidebar + viewer
       ════════════════════════════════════════════════════════════ */}
-      <div className="relative flex flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
 
         {/* ── Desktop sidebar ───────────────────────────────────── */}
-        <aside
-          ref={sidebarRef}
-          className="hidden w-[152px] flex-none flex-col gap-1.5 overflow-y-auto overscroll-contain border-r border-border bg-muted/40 px-2 py-3 lg:flex"
-          aria-label="Page thumbnails"
-        >
-          {/* The sidebar gets its own Document so thumbnails load independently */}
-          <Document file={proxyUrl} loading={null} error={null}>
+        {isDesktop && pdfDocument && (
+          <aside
+            ref={sidebarRef}
+            className="hidden w-[152px] flex-none flex-col gap-1.5 overflow-y-auto overscroll-contain border-r border-border bg-muted/40 px-2 py-3 lg:flex"
+            aria-label="Page thumbnails"
+          >
             {Array.from({ length: pageCount }, (_, i) => {
-              const n = i + 1;
-              const active = n === activePage;
+              const pageNumber = i + 1;
               return (
-                <button
-                  key={n}
-                  type="button"
-                  data-thumb={n}
-                  onClick={() => scrollToPage(n)}
-                  aria-label={`Go to page ${n}`}
-                  aria-current={active ? "page" : undefined}
-                  className={`group flex w-full flex-col items-center gap-1 rounded-xl p-1.5 transition ${
-                    active
-                      ? "bg-primary shadow-sm"
-                      : "hover:bg-stone-200/60 active:bg-stone-200"
-                  }`}
-                >
-                  <div
-                    className={`overflow-hidden rounded-lg border bg-white ${
-                      active ? "border-primary ring-1 ring-primary" : "border-border"
-                    }`}
-                  >
-                    <Page
-                      pageNumber={n}
-                      width={THUMB_WIDTH}
-                      renderTextLayer={false}
-                      renderAnnotationLayer={false}
-                      loading={
-                        <div
-                          className="flex items-center justify-center bg-stone-50"
-                          style={{ width: THUMB_WIDTH, height: Math.round(THUMB_WIDTH * 1.414) }}
-                        >
-                          <Loader2 size={12} className="animate-spin text-stone-300" />
-                        </div>
-                      }
-                    />
-                  </div>
-                  <span
-                    className={`text-[11px] font-semibold tabular-nums ${
-                      active ? "text-primary-foreground" : "text-muted-foreground"
-                    }`}
-                  >
-                    {n}
-                  </span>
-                </button>
+                <PageThumbnail
+                  key={pageNumber}
+                  pdf={pdfDocument}
+                  pageNumber={pageNumber}
+                  width={THUMB_WIDTH}
+                  active={pageNumber === activePage}
+                  onSelect={() => scrollToPage(pageNumber)}
+                />
               );
             })}
-          </Document>
-        </aside>
+          </aside>
+        )}
 
         {/* ── Mobile thumbnail sheet (slide-up overlay) ─────────── */}
         {showThumbSheet && (
@@ -408,58 +532,29 @@ export default function PdfReader({ fileUrl, title }: Props) {
             </div>
             <div className="flex-1 overflow-y-auto overscroll-contain">
               <div className="grid grid-cols-3 gap-3 p-4">
-                <Document file={proxyUrl} loading={null} error={null}>
-                  {Array.from({ length: pageCount }, (_, i) => {
-                    const n = i + 1;
-                    const active = n === activePage;
-                    return (
-                      <button
-                        key={n}
-                        type="button"
-                        onClick={() => {
-                          scrollToPage(n);
-                          setShowThumbSheet(false);
-                        }}
-                        aria-label={`Go to page ${n}`}
-                        className={`flex flex-col items-center gap-1.5 rounded-xl p-1.5 transition ${
-                          active ? "bg-primary" : "hover:bg-muted active:bg-muted"
-                        }`}
-                      >
-                        <div
-                          className={`overflow-hidden rounded-lg border bg-white ${
-                            active ? "border-primary ring-1 ring-primary" : "border-border"
-                          }`}
-                        >
-                          <Page
-                            pageNumber={n}
-                            width={88}
-                            renderTextLayer={false}
-                            renderAnnotationLayer={false}
-                            loading={
-                              <div className="flex h-[124px] w-[88px] items-center justify-center bg-stone-50">
-                                <Loader2 size={10} className="animate-spin text-stone-300" />
-                              </div>
-                            }
-                          />
-                        </div>
-                        <span
-                          className={`text-[10px] font-semibold tabular-nums ${
-                            active ? "text-primary-foreground" : "text-muted-foreground"
-                          }`}
-                        >
-                          {n}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </Document>
+                {pdfDocument && Array.from({ length: pageCount }, (_, i) => {
+                  const pageNumber = i + 1;
+                  return (
+                    <PageThumbnail
+                      key={pageNumber}
+                      pdf={pdfDocument}
+                      pageNumber={pageNumber}
+                      width={88}
+                      active={pageNumber === activePage}
+                      onSelect={() => {
+                        scrollToPage(pageNumber);
+                        setShowThumbSheet(false);
+                      }}
+                    />
+                  );
+                })}
               </div>
             </div>
           </div>
         )}
 
         {/* ── Main scrollable viewer ────────────────────────────── */}
-        <div ref={containerRef} className="relative flex flex-1 flex-col overflow-hidden bg-muted/70">
+        <div ref={containerRef} className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-muted/70">
           {loadError ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
               <AlertCircle size={36} className="text-muted-foreground" />
@@ -469,11 +564,12 @@ export default function PdfReader({ fileUrl, title }: Props) {
           ) : (
             <div
               ref={scrollRef}
-              className="h-full overflow-y-auto overscroll-contain"
+              className="min-h-0 flex-1 overflow-auto overscroll-contain"
               // Horizontal padding adapts via inline style so cards fill width at all zoom levels
               style={{ padding: `${PAGE_GAP}px ${hPad / 2}px` }}
             >
               <Document
+                key={proxyUrl}
                 file={proxyUrl}
                 onLoadSuccess={onLoadSuccess}
                 onLoadError={(err) => setLoadError(String(err))}
@@ -492,6 +588,7 @@ export default function PdfReader({ fileUrl, title }: Props) {
               >
                 {Array.from({ length: pageCount }, (_, i) => {
                   const n = i + 1;
+                  const aspectRatio = pageAspectRatios[n] ?? DEFAULT_PAGE_ASPECT_RATIO;
                   return (
                     <div
                       key={n}
@@ -511,23 +608,25 @@ export default function PdfReader({ fileUrl, title }: Props) {
                       </div>
 
                       {/* react-pdf Page — rendered at exact card width, no extra padding */}
-                      <Page
-                        pageNumber={n}
-                        width={pageRenderWidth}
-                        renderTextLayer
-                        renderAnnotationLayer={false}
-                        loading={
-                          <div
-                            className="flex items-center justify-center bg-stone-50"
-                            style={{
-                              width: pageRenderWidth,
-                              height: Math.round(pageRenderWidth * 1.414),
-                            }}
-                          >
-                            <Loader2 size={18} className="animate-spin text-stone-300" />
-                          </div>
-                        }
-                      />
+                      {renderedPages.has(n) ? (
+                        <Page
+                          pageNumber={n}
+                          width={pageRenderWidth}
+                          renderTextLayer
+                          renderAnnotationLayer={false}
+                          onLoadSuccess={(page) => onPageLoadSuccess(n, page)}
+                        />
+                      ) : (
+                        <div
+                          className="flex items-center justify-center bg-stone-50"
+                          style={{
+                            width: pageRenderWidth,
+                            aspectRatio: String(aspectRatio),
+                          }}
+                        >
+                          <FileText size={18} className="text-stone-300" />
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -556,7 +655,7 @@ export default function PdfReader({ fileUrl, title }: Props) {
                 {/* Progress bar + label */}
                 <div className="flex flex-col items-center gap-1 px-1">
                   <span className="text-sm font-semibold tabular-nums text-stone-700">
-                    {activePage}                     <span className="font-normal text-muted-foreground">/</span> {pageCount}
+                    {activePage} <span className="font-normal text-muted-foreground">/</span> {pageCount}
                   </span>
                   <div className="h-1 w-28 overflow-hidden rounded-full bg-muted">
                     <div

@@ -22,6 +22,7 @@ import Syllabus from "~/assets/library/syllabus.svg";
 import Practice from "~/assets/library/Yellow Quiz.svg";
 import { OfflinePdfCache } from "~/components/pwa/OfflinePdfCache";
 import type { Route } from "./+types/library.$slug";
+import "./student-pages.css";
 
 // ✅ Map slug → illustration
 const CAT_ILLUSTRATION: Record<string, string> = {
@@ -38,7 +39,7 @@ const PdfPreviewClient = lazy(() => import("~/components/library/PdfViewer"));
 
 export function headers({ loaderHeaders }: Route.HeadersArgs) {
   return {
-    "Cache-Control": loaderHeaders.get("Cache-Control") ?? "",
+    "Cache-Control": loaderHeaders.get("Cache-Control") ?? "private, no-store",
   };
 }
 
@@ -124,8 +125,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     { resource: r, isBookmarked: !!bookmarkRow, hasDownloaded: !!downloadRow, related },
     {
       headers: {
-        // Cache detail page for 5 minutes, stale-while-revalidate for 1 hour
-        "cache-control": "private, max-age=300, stale-while-revalidate=3600",
+        "Cache-Control": "private, no-store",
       },
     }
   );
@@ -238,9 +238,9 @@ export default function ResourceDetailPage() {
   const size = formatBytes(r.fileSize);
 
   return (
-    <div className="min-h-screen bg-background pb-12 text-foreground">
+    <div className="karatu-library-detail min-h-screen pb-12 text-foreground">
       {/* ── Sticky top bar ─────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur">
+      <header className="library-detail-toolbar sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <Link
             to="/library"
@@ -253,7 +253,7 @@ export default function ResourceDetailPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="rounded-xl p-2.5 text-muted-foreground transition-all hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex size-11 items-center justify-center rounded-xl text-muted-foreground transition-all hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Share"
             >
               {copyDone
@@ -264,7 +264,7 @@ export default function ResourceDetailPage() {
               type="button"
               onClick={handleBookmark}
               disabled={bookmarkFetcher.state !== "idle"}
-              className={`rounded-xl p-2.5 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${bookmarked
+              className={`flex size-11 items-center justify-center rounded-xl transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${bookmarked
                 ? "bg-primary/10 text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
@@ -276,12 +276,12 @@ export default function ResourceDetailPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <main className="library-detail-main mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
 
         {/* ── Hero block ─────────────────────────────────────────────────────── */}
-        <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:gap-7 sm:p-8">
-          <div className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-36 sm:w-36">
+        <section className="library-detail-hero overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+        <div className="library-detail-hero-content flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:gap-7 sm:p-8">
+          <div className="library-detail-thumbnail flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-36 sm:w-36">
             {r.thumbnailUrl ? (
               <img src={r.thumbnailUrl} alt="" className="w-full h-full object-cover" />
             ) : (
@@ -292,7 +292,7 @@ export default function ResourceDetailPage() {
           </div>
 
           <div className="min-w-0 flex-1 space-y-3">
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="library-detail-category flex items-center gap-2 text-sm font-bold text-secondary">
               {CAT_ILLUSTRATION[r.categorySlug] && (
                 <img
                   src={CAT_ILLUSTRATION[r.categorySlug]}
@@ -303,7 +303,7 @@ export default function ResourceDetailPage() {
 
               {r.categoryName}
             </p>
-            <h1 className="text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+            <h1 className="library-detail-title text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
               {r.title}
             </h1>
             <div className="flex flex-wrap items-center gap-2">
@@ -385,7 +385,7 @@ export default function ResourceDetailPage() {
 
         {/* ── Description ────────────────────────────────────────────────────── */}
         {r.description && (
-          <section className="space-y-3 rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <section className="library-detail-description space-y-3 rounded-2xl border border-border bg-card p-5 sm:p-6">
             <h2 className="text-sm font-semibold text-foreground">
               About this resource
             </h2>
@@ -396,7 +396,7 @@ export default function ResourceDetailPage() {
         )}
 
         {/* ── Details grid ───────────────────────────────────────────────────── */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <section className="library-detail-facts grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {[
             { label: "Subject", value: r.subject },
             { label: "Level", value: LEVEL_LABEL[r.level] },
@@ -409,7 +409,7 @@ export default function ResourceDetailPage() {
           ]
             .filter(d => d.value)
             .map(d => (
-              <div key={d.label} className="rounded-2xl border border-border bg-card px-4 py-4 shadow-sm">
+              <div key={d.label} className="library-detail-fact rounded-2xl border border-border bg-card px-4 py-4 shadow-sm">
                 <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                   {d.label}
                 </p>
@@ -420,7 +420,7 @@ export default function ResourceDetailPage() {
 
         {/* ── PDF Preview ────────────────────────────────────────────────────── */}
         {r.fileType === "pdf" && r.fileUrl && (
-          <section className="space-y-4">
+          <section className="library-detail-preview space-y-4">
             <h2 className="text-sm font-semibold text-foreground">
               Preview
             </h2>
@@ -443,7 +443,7 @@ export default function ResourceDetailPage() {
 
         {/* ── Related resources ──────────────────────────────────────────────── */}
         {related.length > 0 && (
-          <section className="space-y-4">
+          <section className="library-related-resources space-y-4">
             <h2 className="text-sm font-semibold text-foreground">
               More {r.subject} resources
             </h2>
@@ -452,7 +452,7 @@ export default function ResourceDetailPage() {
                 <Link
                   key={rel.id}
                   to={`/library/${rel.slug}`}
-                  className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="library-related-card group flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">

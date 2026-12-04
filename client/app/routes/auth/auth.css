@@ -1,0 +1,240 @@
+.auth-page {
+  --primary: var(--home-cobalt);
+  --primary-foreground: #ffffff;
+  --secondary: var(--home-jade);
+  --secondary-foreground: #ffffff;
+  --background: var(--home-mist);
+  --foreground: var(--home-ink);
+  --card: var(--home-paper);
+  --card-foreground: var(--home-ink);
+  --muted: #eaf1fc;
+  --muted-foreground: var(--home-muted);
+  --border: var(--home-rule);
+  --input: var(--home-rule);
+  --ring: var(--home-cobalt);
+
+  min-height: 100vh;
+  background: var(--home-mist);
+  color: var(--home-ink);
+  font-family: "Nunito Sans", "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+.auth-container {
+  width: min(100% - 2rem, 74rem);
+  margin-inline: auto;
+}
+
+.auth-topbar {
+  border-bottom: 1px solid var(--home-rule);
+  background: var(--home-paper);
+}
+
+.auth-home-link,
+.auth-form-switch,
+.auth-legal-copy a {
+  color: var(--home-cobalt);
+  text-underline-offset: 0.2em;
+}
+
+.auth-home-link:focus-visible,
+.auth-form-switch:focus-visible,
+.auth-legal-copy a:focus-visible {
+  border-radius: 0.2rem;
+  outline: 3px solid var(--home-violet);
+  outline-offset: 3px;
+}
+
+.auth-main {
+  display: grid;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  padding-block: clamp(2.5rem, 7vh, 5rem);
+}
+
+.auth-aside {
+  max-width: 42rem;
+}
+
+.auth-display {
+  font-family: "Fredoka", "Nunito Sans", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.auth-kicker {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #e2f6ef;
+  padding: 0.55rem 0.9rem;
+  color: var(--home-jade);
+  font-size: 0.875rem;
+  font-weight: 750;
+}
+
+.auth-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.auth-benefit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  border-radius: 999px;
+  padding: 0.5rem 0.8rem;
+  color: var(--home-ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.auth-benefit-mark {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--home-jade);
+}
+
+.auth-benefit:nth-child(1) {
+  background: #eff3ff;
+}
+
+.auth-benefit:nth-child(1) .auth-benefit-mark {
+  background: var(--home-cobalt);
+}
+
+.auth-benefit:nth-child(2) {
+  background: #fff7df;
+}
+
+.auth-benefit:nth-child(2) .auth-benefit-mark {
+  background: #a56a00;
+}
+
+.auth-benefit:nth-child(3) {
+  background: #eaf8f3;
+}
+
+.auth-illustration {
+  display: none;
+  width: 100%;
+  max-width: 31rem;
+  margin-top: 1rem;
+}
+
+.auth-form-stage {
+  width: 100%;
+}
+
+.auth-form-card {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  border: 1px solid var(--home-rule);
+  border-radius: 1.35rem 1.35rem 1.35rem 0.45rem;
+  box-shadow: 0 24px 60px -42px rgb(21 50 75 / 38%);
+}
+
+.auth-form-title {
+  color: var(--home-ink);
+  font-family: "Fredoka", "Nunito Sans", sans-serif;
+  font-size: 1.65rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.auth-form-description {
+  color: var(--home-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.auth-submit {
+  min-height: 3.15rem;
+  border-radius: 0.9rem 0.9rem 0.9rem 0.35rem;
+  background: var(--home-cobalt);
+  color: #ffffff;
+  font-weight: 750;
+}
+
+.auth-submit:hover {
+  background: #244bb7;
+}
+
+.auth-social-button {
+  min-height: 3.15rem;
+  border-radius: 0.9rem 0.9rem 0.9rem 0.35rem;
+  border-color: var(--home-rule);
+  background: var(--home-paper);
+  font-weight: 700;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: var(--home-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  flex: 1;
+  border-top: 1px solid var(--home-rule);
+  content: "";
+}
+
+.auth-legal-copy {
+  max-width: 27rem;
+  margin-inline: auto;
+  color: var(--home-muted);
+  line-height: 1.6;
+}
+
+.auth-footer {
+  padding-block: 1rem 1.5rem;
+  color: var(--home-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .auth-main {
+    grid-template-columns: minmax(0, 1fr) minmax(24rem, 28rem);
+  }
+
+  .auth-illustration {
+    display: block;
+  }
+}
+
+@media (max-width: 899px) {
+  .auth-aside {
+    max-width: 38rem;
+    margin-inline: auto;
+  }
+
+  .auth-aside h1 {
+    max-width: 16ch;
+  }
+}
+
+@media (max-width: 420px) {
+  .auth-benefit {
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-page *,
+  .auth-page *::before,
+  .auth-page *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

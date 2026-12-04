@@ -6,8 +6,13 @@ import { resource, resourceCategory } from "~/db/schema/library";
 import { requireAuth } from "~/lib/auth-client";
 import { eq, and } from "drizzle-orm";
 import type { Route } from "./+types/library.$slug.view";
+import "./student-pages.css";
 
 const PdfReader = lazy(() => import("~/components/library/PdfReader"));
+
+export function headers() {
+  return { "Cache-Control": "private, no-store" };
+}
 
 export async function loader({ params, request }: Route.LoaderArgs) {
   const session = await requireAuth(request);
@@ -43,10 +48,10 @@ export default function PdfReaderPage() {
   const { resource } = useLoaderData<typeof loader>();
 
   return (
-    <div className="min-h-screen bg-background pb-8 text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur">
+    <div className="karatu-library-reader flex h-[calc(100dvh_-_var(--header-height,3rem))] min-h-0 flex-col overflow-hidden text-foreground">
+      <header className="library-reader-header z-20 shrink-0 border-b border-border bg-background/95 shadow-sm backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <Link to={`/library/${resource.slug}`} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg pr-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <Link to={`/library/${resource.slug}`} className="library-reader-back inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg pr-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <ArrowLeft size={16} /> Details
           </Link>
           <div className="min-w-0 border-l border-border pl-3">
@@ -56,9 +61,9 @@ export default function PdfReaderPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+      <main className="library-reader-main mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col overflow-hidden px-3 py-2 sm:px-6 sm:py-3 lg:px-8">
         <Suspense fallback={
-          <div className="rounded-3xl border border-border bg-card p-10 text-center shadow-sm">
+          <div className="flex min-h-0 flex-1 items-center justify-center rounded-3xl border border-border bg-card p-10 text-center shadow-sm">
             <Loader2 size={28} className="mx-auto animate-spin text-muted-foreground" />
             <p className="mt-4 text-sm text-muted-foreground">Loading PDF reader…</p>
           </div>

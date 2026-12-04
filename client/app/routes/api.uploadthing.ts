@@ -1,6 +1,10 @@
 
 import { createRouteHandler, createUploadthing } from "uploadthing/remix";
 import type { FileRouter } from "uploadthing/types";
+import { UploadThingError } from "uploadthing/server";
+import { getSafeSession } from "~/lib/auth-client";
+import { db } from "~/db";
+import { practiceFigureUpload } from "~/db/schema/quiz";
 
 const f = createUploadthing();
 
@@ -46,6 +50,33 @@ const uploadRouter = {
       console.log("Resource uploaded:", file.ufsUrl);
     }),
 
+  practiceFigureUploader: f({
+    image: {
+      maxFileSize: "8MB",
+      maxFileCount: 1,
+    },
+  })
+    .middleware(async ({ event }) => {
+      const session = await getSafeSession(event.request);
+      if (!session) {
+        throw new UploadThingError("Sign in to upload practice figures.");
+      }
+
+      return { userId: session.user.id };
+    })
+    .onUploadComplete(async ({ metadata, file }) => {
+      await db.insert(practiceFigureUpload).values({
+        fileKey: file.key,
+        uploadedBy: metadata.userId,
+      });
+
+      return {
+        uploadedBy: metadata.userId,
+        fileKey: file.key,
+        url: file.ufsUrl,
+      };
+    }),
+
 } satisfies FileRouter;
 
 export type UploadRouter = typeof uploadRouter;
@@ -55,5 +86,9 @@ const handlers = createRouteHandler({ router: uploadRouter });
 
 export const loader = handlers.loader;
 export const action = handlers.action;
+
+export function headers() {
+  return { "Cache-Control": "no-store" };
+}
 
 

@@ -31,6 +31,7 @@ const location = useLocation();
 
   return (
     <SidebarProvider
+      className="karatu-student-shell"
       style={
         {
           "--sidebar-width": "calc(var(--spacing) * 72)",

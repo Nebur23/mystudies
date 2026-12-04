@@ -3,7 +3,7 @@ import { requireAuth } from "~/lib/auth-client";
 
 // Streams the UploadThing file through your server with:
 //   - Auth check (user must be logged in)
-//   - Aggressive cache headers (CDN + browser)
+//   - Private cache headers for the browser/service worker only
 //   - Range request support (lets browsers seek inside large PDFs)
 export async function loader({ params, request }: Route.LoaderArgs) {
   await requireAuth(request);
@@ -28,8 +28,9 @@ export async function loader({ params, request }: Route.LoaderArgs) {
 
   const headers = new Headers();
 
-  // ✅ Tell browsers + CDN to cache for 1 year (file key is content-addressed)
-  headers.set("cache-control", "public, max-age=31536000, immutable");
+  // File keys are stable; keep this private and vary the browser cache by session.
+  headers.set("cache-control", "private, max-age=31536000, immutable");
+  headers.set("vary", "Cookie");
   headers.set("content-type",  upstream.headers.get("content-type")  ?? "application/pdf");
   headers.set("content-length",upstream.headers.get("content-length") ?? "");
   headers.set("accept-ranges", "bytes");

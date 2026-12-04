@@ -10,7 +10,6 @@ describe('CoursesController', () => {
     findAll: vi.fn(),
     findBySlug: vi.fn(),
     create: vi.fn(),
-    findOne: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
   };

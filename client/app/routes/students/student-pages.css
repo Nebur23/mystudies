@@ -1,0 +1,458 @@
+.karatu-practice,
+.karatu-practice-session,
+.karatu-library,
+.karatu-library-detail,
+.karatu-library-reader {
+  --background: var(--home-mist);
+  --foreground: var(--home-ink);
+  --card: var(--home-paper);
+  --card-foreground: var(--home-ink);
+  --muted: #eaf0f7;
+  --muted-foreground: var(--home-muted);
+  --border: var(--home-rule);
+  --input: var(--home-rule);
+  --primary: var(--home-cobalt);
+  --primary-foreground: #ffffff;
+  --secondary: var(--home-jade);
+  --secondary-foreground: #ffffff;
+  --ring: var(--home-cobalt);
+  --font-heading: "Fredoka", sans-serif;
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Nunito Sans", sans-serif;
+}
+
+.karatu-practice,
+.karatu-library,
+.karatu-library-detail {
+  min-height: 100%;
+}
+
+.karatu-practice h1,
+.karatu-practice h2,
+.karatu-practice-session h1,
+.karatu-practice-session h2,
+.karatu-library h1,
+.karatu-library-detail h1,
+.karatu-library-detail h2 {
+  font-family: var(--font-heading);
+}
+
+.practice-setup-panel,
+.practice-question-card,
+.practice-results-card,
+.practice-empty-state {
+  border-color: var(--home-rule);
+  box-shadow: 0 16px 38px -32px rgb(21 50 75 / 55%);
+}
+
+.practice-setup-heading {
+  border-color: var(--home-rule);
+}
+
+.practice-setup-title,
+.practice-step-title {
+  letter-spacing: -0.025em;
+}
+
+.karatu-practice .practice-paper-count {
+  border: 1px solid var(--home-rule);
+  background: #ffffff;
+  color: var(--home-muted);
+}
+
+.practice-stepper {
+  color: var(--home-muted);
+}
+
+.karatu-practice .practice-choice {
+  border-color: var(--home-rule);
+  background: #ffffff;
+}
+
+.karatu-practice .practice-choice:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--home-cobalt) 42%, white);
+  background: #f7f9ff;
+}
+
+.karatu-practice .practice-choice:disabled {
+  cursor: default;
+}
+
+.karatu-practice .practice-selected-paper {
+  border: 1px solid #f0dfab;
+  background: #fff8df;
+  color: var(--home-ink);
+}
+
+.practice-question-header {
+  border-color: var(--home-rule);
+}
+
+.karatu-practice-session .practice-question-prompt {
+  background: #f2f6fd;
+}
+
+.practice-answer-option {
+  min-height: 3.5rem;
+  border-radius: 1rem;
+}
+
+.practice-answer-option:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--home-cobalt) 45%, white);
+}
+
+.karatu-practice-session .practice-explanation {
+  border-color: color-mix(in srgb, var(--home-cobalt) 20%, white);
+  background: #f2f6ff;
+}
+
+.practice-answer-review {
+  color: var(--home-ink);
+}
+
+.practice-review-card {
+  border-radius: 1rem;
+}
+
+.library-toolbar,
+.library-detail-toolbar,
+.library-reader-header {
+  border-color: var(--home-rule);
+  background: color-mix(in srgb, var(--background) 95%, transparent);
+  box-shadow: 0 7px 18px -18px rgb(21 50 75 / 55%);
+}
+
+.library-title {
+  letter-spacing: -0.035em;
+}
+
+.karatu-library .library-search-input {
+  min-height: 3.25rem;
+  border-color: var(--home-rule);
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 2px 6px -5px rgb(21 50 75 / 45%);
+}
+
+.library-search > button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.library-saved-toggle,
+.library-level-filter,
+.library-open-filters {
+  border-color: var(--home-rule);
+  background: #ffffff;
+  color: var(--home-ink);
+}
+
+.library-saved-toggle[data-active="true"],
+.library-level-filter[data-active="true"],
+.library-open-filters[data-active="true"] {
+  border-color: var(--home-cobalt);
+  background: var(--home-cobalt);
+  color: #ffffff;
+}
+
+.library-category-card[data-category="past-papers"] {
+  --category-background: #fff7df;
+  --category-border: #f0dfab;
+  --category-accent: #d6a52e;
+}
+
+.library-category-card[data-category="marking-schemes"] {
+  --category-background: #e9f7f0;
+  --category-border: #c6e8d8;
+  --category-accent: #38956f;
+}
+
+.library-category-card[data-category="textbooks"] {
+  --category-background: #edf2ff;
+  --category-border: #d1dcff;
+  --category-accent: #5578dc;
+}
+
+.library-category-card[data-category="study-guides"] {
+  --category-background: #fff0eb;
+  --category-border: #f2d2c8;
+  --category-accent: #df8168;
+}
+
+.library-category-card[data-category="practice-questions"] {
+  --category-background: #eef0ff;
+  --category-border: #d7d9fa;
+  --category-accent: #7067d8;
+}
+
+.library-category-card[data-category="syllabus"] {
+  --category-background: #e8f7f8;
+  --category-border: #c5e5e7;
+  --category-accent: #3c9ba1;
+}
+
+.library-category-card[data-category="pamphlets"] {
+  --category-background: #fff0e3;
+  --category-border: #f2d5b9;
+  --category-accent: #d58b45;
+}
+
+.library-category-card[data-category] {
+  border-color: var(--category-border, var(--home-rule));
+  background: var(--category-background, #ffffff);
+}
+
+.library-category-card[data-category]:hover {
+  box-shadow: 0 14px 28px -22px rgb(21 50 75 / 45%);
+}
+
+.library-category-accent {
+  background: var(--category-accent, var(--home-cobalt));
+}
+
+.karatu-library .library-category-name {
+  color: var(--home-ink);
+}
+
+.karatu-library .library-category-count {
+  color: var(--home-muted);
+}
+
+.karatu-library .library-category-watermark {
+  color: var(--home-ink);
+}
+
+.library-resource-card,
+.library-detail-hero,
+.library-detail-description,
+.library-detail-fact,
+.library-related-card {
+  border-color: var(--home-rule);
+  box-shadow: 0 12px 30px -28px rgb(21 50 75 / 60%);
+}
+
+.library-resource-card:hover,
+.library-related-card:hover {
+  border-color: color-mix(in srgb, var(--home-cobalt) 35%, white);
+}
+
+.library-resource-title,
+.library-detail-title {
+  letter-spacing: -0.02em;
+}
+
+.library-resource-bookmark {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+.library-resource-action {
+  min-width: 4.5rem;
+  justify-content: center;
+}
+
+.karatu-library-detail .library-detail-category {
+  color: var(--home-jade);
+}
+
+.library-detail-thumbnail {
+  border-color: var(--home-rule);
+  background: #f0f5fc;
+}
+
+.library-detail-fact p:first-child {
+  margin-bottom: 0.4rem;
+  color: var(--home-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.library-detail-fact p:last-child {
+  color: var(--home-ink);
+}
+
+.library-detail-preview > h2,
+.library-related-resources > h2 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+}
+
+.library-related-card > svg {
+  color: var(--home-cobalt);
+}
+
+.library-filter-dialog {
+  border-color: var(--home-rule);
+  border-radius: 1.75rem 1.75rem 0 0;
+  box-shadow: 0 -18px 50px -32px rgb(21 50 75 / 55%);
+}
+
+.library-filter-choice {
+  min-height: 2.75rem;
+  border-color: var(--home-rule);
+  border-radius: 0.9rem;
+}
+
+.library-filter-choice[data-selected="true"] {
+  border-color: var(--home-cobalt);
+  background: #edf2ff;
+  color: var(--home-cobalt);
+}
+
+.library-filter-level[data-selected="true"] {
+  border-color: var(--home-jade);
+  background: #e9f7f0;
+  color: var(--home-jade);
+}
+
+.karatu-library-reader {
+  --background: #eaf1fa;
+}
+
+.library-reader-header {
+  flex: none;
+}
+
+.library-reader-back {
+  border-radius: 0.8rem;
+}
+
+.library-reader-main {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.karatu-pdf-reader {
+  border-color: var(--home-rule);
+  box-shadow: 0 14px 36px -30px rgb(21 50 75 / 55%);
+  font-family: "Nunito Sans", sans-serif;
+}
+
+.karatu-pdf-reader > .flex-none {
+  border-color: var(--home-rule);
+  background: #ffffff;
+}
+
+.karatu-pdf-reader .pdf-page-thumbnail[aria-current="page"] {
+  background: var(--home-cobalt);
+}
+
+.dark .karatu-practice,
+.dark .karatu-practice-session,
+.dark .karatu-library,
+.dark .karatu-library-detail,
+.dark .karatu-library-reader {
+  --background: #122537;
+  --foreground: #f3f8ff;
+  --card: #192f42;
+  --card-foreground: #f3f8ff;
+  --muted: #20394f;
+  --muted-foreground: #bdcbd8;
+  --border: #355069;
+  --input: #355069;
+  --primary: #82a2ff;
+  --primary-foreground: #122537;
+  --secondary: #69c6a5;
+  --secondary-foreground: #102d25;
+  --ring: #82a2ff;
+}
+
+.dark .practice-paper-count,
+.dark .practice-choice,
+.dark .library-search-input,
+.dark .library-saved-toggle,
+.dark .library-level-filter,
+.dark .library-open-filters,
+.dark .karatu-pdf-reader > .flex-none {
+  background: #192f42;
+  color: #f3f8ff;
+}
+
+.dark .practice-choice:hover:not(:disabled) {
+  background: #20394f;
+}
+
+.dark .practice-question-prompt,
+.dark .practice-explanation {
+  background: #20394f;
+}
+
+.dark .practice-selected-paper {
+  border-color: #76662f;
+  background: #3a3420;
+  color: #fff3c2;
+}
+
+.dark .library-category-card[data-category] {
+  --category-background: #1b3448;
+  --category-border: #355069;
+}
+
+.dark .library-category-name,
+.dark .library-category-watermark {
+  color: #f3f8ff;
+}
+
+.dark .library-category-count {
+  color: #bdcbd8;
+}
+
+.dark .library-detail-thumbnail {
+  background: #20394f;
+}
+
+.dark .library-filter-choice[data-selected="true"] {
+  border-color: #82a2ff;
+  background: #223b61;
+  color: #dce5ff;
+}
+
+.dark .library-filter-level[data-selected="true"] {
+  border-color: #69c6a5;
+  background: #193d35;
+  color: #a7e4cd;
+}
+
+.dark .karatu-library-reader {
+  --background: #122537;
+}
+
+@media (max-width: 520px) {
+  .library-resource-card > div {
+    gap: 0.75rem;
+    padding: 0.875rem;
+  }
+
+  .library-resource-thumbnail {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 1rem;
+  }
+
+  .library-resource-footer {
+    align-items: flex-start;
+  }
+
+  .library-resource-footer > div:last-child {
+    width: 100%;
+  }
+
+  .library-resource-action {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .karatu-practice *,
+  .karatu-practice-session *,
+  .karatu-library *,
+  .karatu-library-detail *,
+  .karatu-library-reader * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,6 +1,50 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, integer, decimal, index } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, integer, decimal, index, uniqueIndex, boolean, jsonb, varchar } from "drizzle-orm/pg-core";
 import { user } from "./auth";
+
+export type PracticeQuestion = {
+  id: string | number;
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  solution: string;
+  questionFigures?: PracticeFigure[];
+  solutionFigures?: PracticeFigure[];
+};
+
+export type PracticeFigure = {
+  id: string;
+  url: string;
+  fileKey?: string;
+  alt?: string;
+  caption?: string;
+};
+
+export const practicePaper = pgTable("practice_paper", {
+  id: text("id").primaryKey(),
+  level: varchar("level", { enum: ["olevel", "alevel"] }).notNull(),
+  subject: text("subject").notNull(),
+  year: integer("year").notNull(),
+  paper: text("paper").notNull(),
+  questions: jsonb("questions").$type<PracticeQuestion[]>().notNull(),
+  isPublished: boolean("is_published").notNull().default(false),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow().$onUpdate(() => new Date()),
+}, (table) => [
+  uniqueIndex("practice_paper_level_subject_year_paper_idx")
+    .on(table.level, table.subject, table.year, table.paper),
+  index("practice_paper_published_idx").on(table.isPublished),
+]);
+
+export const practiceFigureUpload = pgTable("practice_figure_upload", {
+  fileKey: text("file_key").primaryKey(),
+  uploadedBy: text("uploaded_by").notNull().references(() => user.id, { onDelete: "cascade" }),
+  practicePaperId: text("practice_paper_id").references(() => practicePaper.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => [
+  index("practice_figure_upload_owner_idx").on(table.uploadedBy),
+  index("practice_figure_upload_paper_idx").on(table.practicePaperId),
+]);
 
 export const quizScore = pgTable("quiz_score", {
   id: text("id").primaryKey(),

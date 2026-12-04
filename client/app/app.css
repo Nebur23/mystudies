@@ -4,8 +4,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@100..800&display=swap');
 
 
-
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -141,13 +139,6 @@ body {
   --sidebar-accent-foreground: oklch(0.986 0.002 67.8);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.547 0.021 43.1);
-}
-
-.home-page {
-  background:
-    radial-gradient(ellipse at 8% 7%, rgb(14 165 106 / 10%), transparent 34rem),
-    radial-gradient(ellipse at 92% 42%, rgb(167 196 176 / 20%), transparent 38rem),
-    linear-gradient(180deg, #fbfcfa 0%, #f2f7f3 48%, #f8faf8 100%);
 }
 
 @layer base {

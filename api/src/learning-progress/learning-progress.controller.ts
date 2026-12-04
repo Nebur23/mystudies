@@ -1,4 +1,6 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Session } from '@thallesp/nestjs-better-auth';
+import type { UserSession } from '@thallesp/nestjs-better-auth';
 import { LearningProgressService } from './learning-progress.service.js';
 import { CreateLearningProgressDto } from './dto/create-learning-progress.dto.js';
 import { UpdateLearningProgressDto } from './dto/update-learning-progress.dto.js';
@@ -20,10 +22,13 @@ export class LearningProgressController {
 
   @Post('current-user-progress-per-course')
   findUserProgressPerCourse(
-    @Body() currentUserProgressPerCourseDto: CurrentLearningProgressDto
+    @Body() currentUserProgressPerCourseDto: CurrentLearningProgressDto,
+    @Session() session: UserSession,
   ) {
-    //console.log('currentUserProgressPerCourseDto', currentUserProgressPerCourseDto);
-    return this.learningProgressService.findUserProgressPerCourse(currentUserProgressPerCourseDto);
+    return this.learningProgressService.findUserProgressPerCourse(
+      currentUserProgressPerCourseDto.courses,
+      session,
+    );
   }
 
   @Get(':id')

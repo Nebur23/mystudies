@@ -1,5 +1,3 @@
-import { UserSession } from "@thallesp/nestjs-better-auth";
-
 export class CurrentLearningProgressDto {
     courses: {
         slug: string;
@@ -10,8 +8,4 @@ export class CurrentLearningProgressDto {
         thumbnailUrl: string | null;
         subject: string;
     }[];
-
-    session: UserSession
-    
-
 }

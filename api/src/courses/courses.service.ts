@@ -60,7 +60,7 @@ export class CoursesService {
       .where(eq(course.isPublished, true));
 
     const courseProgressMap = session?.user?.id
-      ? await this.learningProgressService.findUserProgressPerCourse({ courses, session })
+      ? await this.learningProgressService.findUserProgressPerCourse(courses, session)
       : new Map(courses.map(({ id }) => [id, { completed: 0, total: 0 }]));
 
     return {
@@ -172,12 +172,6 @@ export class CoursesService {
     };
   }
   
-  findOne(id: number) {
-    return this.db.select().from(schema.course)
-
-    return `This action returns a #${id} course`;
-  }
-
   update(id: number, updateCourseDto: UpdateCourseDto) {
     return `This action updates a #${id} course`;
   }

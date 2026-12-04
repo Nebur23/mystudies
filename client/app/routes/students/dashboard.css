@@ -1,0 +1,406 @@
+.student-dashboard {
+  --background: var(--home-mist);
+  --foreground: var(--home-ink);
+  --card: var(--home-paper);
+  --card-foreground: var(--home-ink);
+  --muted: #eaf0f7;
+  --muted-foreground: var(--home-muted);
+  --border: var(--home-rule);
+  --primary: var(--home-cobalt);
+  --primary-foreground: #ffffff;
+  --ring: var(--home-cobalt);
+  --font-heading: "Fredoka", sans-serif;
+
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Nunito Sans", sans-serif;
+}
+
+.student-dashboard-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.student-dashboard-hero {
+  position: relative;
+  display: grid;
+  min-height: 18rem;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 1.75rem 1.75rem 1.75rem 0.5rem;
+  background: var(--home-cobalt);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  color: #ffffff;
+}
+
+.student-dashboard-hero::before {
+  position: absolute;
+  top: -12rem;
+  right: 4rem;
+  width: 23rem;
+  height: 23rem;
+  border: 2rem solid rgb(255 255 255 / 8%);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+}
+
+.student-dashboard-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 39rem;
+}
+
+.student-dashboard-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  padding: 0.35rem 0.8rem;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.student-dashboard-hero h1 {
+  margin-top: 1rem;
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.student-dashboard-hero-description {
+  max-width: 34rem;
+  margin-top: 0.75rem;
+  color: rgb(255 255 255 / 88%);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.student-dashboard-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.student-dashboard-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid transparent;
+  border-radius: 0.8rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.student-dashboard-action:hover {
+  transform: translateY(-1px);
+}
+
+.student-dashboard-action--bright {
+  background: var(--home-marker);
+  color: var(--home-ink);
+}
+
+.student-dashboard-action--bright:hover {
+  background: #ffe091;
+}
+
+.student-dashboard-action--light {
+  border-color: rgb(255 255 255 / 48%);
+  background: rgb(255 255 255 / 9%);
+  color: #ffffff;
+}
+
+.student-dashboard-action--light:hover {
+  background: rgb(255 255 255 / 18%);
+}
+
+.student-dashboard-action:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.student-dashboard-hero-art {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 15rem);
+  justify-self: end;
+}
+
+.student-dashboard-illustration .study-illustration-chip {
+  display: none;
+}
+
+.student-dashboard-card {
+  border: 1px solid var(--home-rule);
+  border-radius: 1.25rem 1.25rem 1.25rem 0.4rem;
+  background: var(--card);
+  box-shadow: 0 8px 24px -24px rgb(21 50 75 / 55%);
+}
+
+.student-dashboard-card [data-slot="card-title"] {
+  color: var(--foreground);
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.student-dashboard-stat {
+  min-height: 9.5rem;
+  border-color: var(--stat-border);
+  background: var(--stat-background);
+}
+
+.student-dashboard-stat--blue {
+  --stat-background: #edf2ff;
+  --stat-border: #dce5ff;
+  --stat-accent: #315dd8;
+}
+
+.student-dashboard-stat--mint {
+  --stat-background: #eaf7f2;
+  --stat-border: #d3eee3;
+  --stat-accent: #15745f;
+}
+
+.student-dashboard-stat--sun {
+  --stat-background: #fff6dd;
+  --stat-border: #f5e8bd;
+  --stat-accent: #8a6413;
+}
+
+.student-dashboard-stat--coral {
+  --stat-background: #fff0eb;
+  --stat-border: #f8ddd4;
+  --stat-accent: #a94832;
+}
+
+.student-dashboard-stat-label {
+  color: var(--home-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.student-dashboard-stat-icon {
+  background: rgb(255 255 255 / 75%);
+  color: var(--stat-accent);
+}
+
+.student-dashboard-stat-value {
+  color: var(--home-ink);
+  font-family: "Fredoka", sans-serif;
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+
+.student-dashboard-continue {
+  border-left: 5px solid var(--home-jade);
+}
+
+.student-dashboard-continue-icon {
+  background: #eaf7f2;
+  color: var(--home-jade);
+}
+
+.student-dashboard-badge {
+  border-radius: 999px;
+  font-weight: 750;
+}
+
+.student-dashboard-badge--primary {
+  border-color: #d3eee3;
+  background: #eaf7f2;
+  color: #145d4d;
+}
+
+.student-dashboard-badge--outline {
+  border-color: var(--home-rule);
+  background: rgb(255 255 255 / 70%);
+  color: var(--home-ink);
+}
+
+.student-dashboard-progress-value {
+  color: var(--home-jade);
+}
+
+.student-dashboard-progress-track {
+  background: #e5eee9;
+}
+
+.student-dashboard-progress-fill {
+  background: var(--home-jade);
+}
+
+.student-dashboard-empty {
+  border-color: #f0dfab;
+  background: #fff9e9;
+}
+
+.student-dashboard-panel [data-slot="card-header"] {
+  padding-bottom: 0.15rem;
+}
+
+.student-dashboard-panel [data-slot="card-content"] {
+  color: var(--foreground);
+}
+
+.student-dashboard-panel .recharts-cartesian-grid-horizontal line {
+  stroke: var(--home-rule);
+}
+
+.student-dashboard-panel .recharts-text {
+  fill: var(--home-muted);
+  font-family: "Nunito Sans", sans-serif;
+  font-size: 0.75rem;
+}
+
+.student-dashboard-panel .recharts-cartesian-axis-line,
+.student-dashboard-panel .recharts-cartesian-axis-tick-line {
+  stroke: var(--home-rule);
+}
+
+.student-dashboard-result-icon {
+  background: #edf2ff;
+  color: var(--home-cobalt);
+}
+
+.student-dashboard-result-score {
+  border-color: var(--home-rule);
+  background: #ffffff;
+  color: var(--home-muted);
+}
+
+.student-dashboard-result-score.is-strong {
+  border-color: #d3eee3;
+  background: #eaf7f2;
+  color: #145d4d;
+}
+
+.student-dashboard-focus {
+  border-top: 4px solid var(--home-marker);
+}
+
+.dark .student-dashboard {
+  --background: #122537;
+  --foreground: #f3f8ff;
+  --card: #1b3348;
+  --card-foreground: #f3f8ff;
+  --muted: #294156;
+  --muted-foreground: #bdcbd8;
+  --border: #355069;
+  --home-muted: #bdcbd8;
+  --home-rule: #355069;
+}
+
+.dark .student-dashboard-stat--blue {
+  --stat-background: #223b61;
+  --stat-border: #34547e;
+  --stat-accent: #b6c8ff;
+}
+
+.dark .student-dashboard-stat--mint {
+  --stat-background: #1e453e;
+  --stat-border: #326459;
+  --stat-accent: #9de3ca;
+}
+
+.dark .student-dashboard-stat--sun {
+  --stat-background: #4a402b;
+  --stat-border: #6a5a35;
+  --stat-accent: #ffe29a;
+}
+
+.dark .student-dashboard-stat--coral {
+  --stat-background: #4a302e;
+  --stat-border: #704740;
+  --stat-accent: #ffb5a2;
+}
+
+.dark .student-dashboard-stat-value,
+.dark .student-dashboard-badge--outline,
+.dark .student-dashboard-result-score,
+.dark .student-dashboard-panel .recharts-text {
+  color: var(--foreground);
+}
+
+.dark .student-dashboard-stat-icon {
+  background: rgb(255 255 255 / 8%);
+}
+
+.dark .student-dashboard-continue-icon,
+.dark .student-dashboard-badge--primary,
+.dark .student-dashboard-result-score.is-strong {
+  border-color: #326459;
+  background: #1e453e;
+  color: #b5f0dc;
+}
+
+.dark .student-dashboard-progress-track {
+  background: #294156;
+}
+
+.dark .student-dashboard-empty {
+  border-color: #6a5a35;
+  background: #3c382c;
+}
+
+.dark .student-dashboard-result-icon {
+  background: #223b61;
+  color: #b6c8ff;
+}
+
+.dark .student-dashboard-result-score {
+  border-color: var(--home-rule);
+  background: var(--card);
+}
+
+@media (max-width: 640px) {
+  .student-dashboard-content {
+    gap: 1.15rem;
+  }
+
+  .student-dashboard-hero {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.5rem;
+  }
+
+  .student-dashboard-hero-art {
+    display: none;
+  }
+
+  .student-dashboard-hero-actions {
+    align-items: stretch;
+  }
+
+  .student-dashboard-action {
+    flex: 1 1 100%;
+  }
+
+  .student-dashboard-stat {
+    min-height: 8.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-dashboard-action {
+    transition: none;
+  }
+
+  .student-dashboard-action:hover {
+    transform: none;
+  }
+}

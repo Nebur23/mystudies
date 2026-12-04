@@ -40,6 +40,8 @@ import { db } from "~/db";
 import { course, courseLesson, courseModule, quizScore, studentProfile, userLessonProgress } from "~/db/schema";
 import type { Route } from "./+types/dashboard";
 import { requireAuth } from "~/lib/auth-client";
+import { StudyIllustration } from "~/components/StudyIllustration";
+import "./dashboard.css";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await requireAuth(request);
@@ -261,31 +263,34 @@ export default function StudentDashboard() {
     : 0;
 
   return (
-    <main className="min-h-full flex-1 bg-muted/30">
-      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-muted-foreground">Your learning overview</p>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Welcome back, {firstName}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Keep building momentum. Here’s your progress at a glance.
+    <main className="student-dashboard min-h-full flex-1">
+      <div className="student-dashboard-content mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <header className="student-dashboard-hero">
+          <div className="student-dashboard-hero-copy">
+            <p className="student-dashboard-eyebrow">Your study desk</p>
+            <h1>Welcome back, {firstName}!</h1>
+            <p className="student-dashboard-hero-description">
+              A little progress today brings your GCE goals closer.
             </p>
-          </div>
-          <div className="flex gap-2">
-            <Button asChild variant="outline">
-              <Link to="/practice">
-                <Target />
-                Practice
+            <div className="student-dashboard-hero-actions">
+              <Link
+                to="/practice"
+                className="student-dashboard-action student-dashboard-action--bright"
+              >
+                <Target size={18} aria-hidden="true" />
+                Try a practice paper
               </Link>
-            </Button>
-            <Button asChild>
-              <Link to="/courses">
+              <Link
+                to="/courses"
+                className="student-dashboard-action student-dashboard-action--light"
+              >
                 Explore courses
-                <ArrowUpRight />
+                <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
-            </Button>
+            </div>
+          </div>
+          <div className="student-dashboard-hero-art" aria-hidden="true">
+            <StudyIllustration className="student-dashboard-illustration" />
           </div>
         </header>
 
@@ -295,12 +300,14 @@ export default function StudentDashboard() {
             label="Lessons completed"
             value={stats.completedLessons.toLocaleString()}
             detail={`of ${stats.totalLessons.toLocaleString()} available`}
+            tone="blue"
           />
           <StatCard
             icon={<BookOpen />}
             label="Lesson completion"
             value={`${stats.lessonCompletion}%`}
             detail={`${stats.completedLessons} of ${stats.totalLessons} lessons`}
+            tone="mint"
           />
           <StatCard
             icon={<Trophy />}
@@ -309,27 +316,33 @@ export default function StudentDashboard() {
             detail={stats.quizzesCompleted
               ? `Across ${stats.quizzesCompleted} ${stats.quizzesCompleted === 1 ? "quiz" : "quizzes"}`
               : "Complete a quiz to see your average"}
+            tone="sun"
           />
           <StatCard
             icon={<Activity />}
             label="Active days"
             value={`${stats.activeDays}/7`}
             detail="Days with lesson activity this week"
+            tone="coral"
           />
         </section>
 
         {courseToContinue ? (
-          <Card className="gap-0 rounded-xl border-l-4 border-l-primary py-0 shadow-none">
+          <Card className="student-dashboard-card student-dashboard-continue gap-0 py-0 shadow-none">
             <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div className="flex min-w-0 items-start gap-4">
-                <div className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <div className="student-dashboard-continue-icon mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-xl">
                   <CirclePlay className="size-5" />
                 </div>
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">Continue learning</Badge>
-                    <Badge variant="outline">{courseToContinue.subject}</Badge>
-                    <Badge variant="outline">
+                    <Badge className="student-dashboard-badge student-dashboard-badge--primary">
+                      Continue learning
+                    </Badge>
+                    <Badge variant="outline" className="student-dashboard-badge student-dashboard-badge--outline">
+                      {courseToContinue.subject}
+                    </Badge>
+                    <Badge variant="outline" className="student-dashboard-badge student-dashboard-badge--outline">
                       {courseToContinue.level === "olevel" ? "O-Level" : "A-Level"}
                     </Badge>
                   </div>
@@ -348,7 +361,9 @@ export default function StudentDashboard() {
               <div className="flex w-full flex-col gap-3 sm:w-64 sm:shrink-0">
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-muted-foreground">Course progress</span>
-                  <span className="font-semibold tabular-nums">{progressPercent}%</span>
+                  <span className="student-dashboard-progress-value font-semibold tabular-nums">
+                    {progressPercent}%
+                  </span>
                 </div>
                 <div
                   role="progressbar"
@@ -356,10 +371,10 @@ export default function StudentDashboard() {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={progressPercent}
-                  className="h-2 overflow-hidden rounded-full bg-muted"
+                  className="student-dashboard-progress-track h-2 overflow-hidden rounded-full"
                 >
                   <div
-                    className="h-full rounded-full bg-primary transition-all"
+                    className="student-dashboard-progress-fill h-full rounded-full transition-all"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -378,10 +393,10 @@ export default function StudentDashboard() {
             </div>
           </Card>
         ) : (
-          <Card className="rounded-xl shadow-none">
+          <Card className="student-dashboard-card student-dashboard-empty shadow-none">
             <CardContent className="flex flex-col items-start justify-between gap-4 pt-6 sm:flex-row sm:items-center">
               <div>
-                <h2 className="font-semibold">Find your next course</h2>
+                <h2 className="font-heading text-lg font-bold">Find your next course</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   Explore the course library and choose a subject to get started.
                 </p>
@@ -394,7 +409,7 @@ export default function StudentDashboard() {
         )}
 
         <section aria-label="Study charts" className="grid gap-4 lg:grid-cols-2">
-          <Card className="rounded-xl shadow-none">
+          <Card className="student-dashboard-card student-dashboard-panel shadow-none">
             <CardHeader>
               <CardTitle>Study activity</CardTitle>
               <CardDescription>Lessons last opened over the past seven days</CardDescription>
@@ -430,7 +445,7 @@ export default function StudentDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-xl shadow-none">
+          <Card className="student-dashboard-card student-dashboard-panel shadow-none">
             <CardHeader>
               <CardTitle>Quiz performance</CardTitle>
               <CardDescription>Your latest quiz scores, from oldest to newest</CardDescription>
@@ -495,7 +510,7 @@ export default function StudentDashboard() {
         </section>
 
         <section className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
-          <Card className="rounded-xl shadow-none">
+          <Card className="student-dashboard-card student-dashboard-panel shadow-none">
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <div className="space-y-1.5">
                 <CardTitle>Recent quiz results</CardTitle>
@@ -515,7 +530,7 @@ export default function StudentDashboard() {
                         key={`${quiz.quizId}-${quiz.completedAt.toISOString()}-${index}`}
                         className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                       >
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                        <div className="student-dashboard-result-icon flex size-10 shrink-0 items-center justify-center rounded-xl">
                           <Check className="size-4" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -526,7 +541,10 @@ export default function StudentDashboard() {
                             {new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(quiz.completedAt)}
                           </p>
                         </div>
-                        <Badge variant={percentage >= 70 ? "secondary" : "outline"} className="tabular-nums">
+                        <Badge
+                          variant={percentage >= 70 ? "secondary" : "outline"}
+                          className={`student-dashboard-result-score tabular-nums ${percentage >= 70 ? "is-strong" : ""}`}
+                        >
                           {Math.round(percentage)}%
                         </Badge>
                       </div>
@@ -547,7 +565,7 @@ export default function StudentDashboard() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-xl shadow-none">
+          <Card className="student-dashboard-card student-dashboard-panel student-dashboard-focus shadow-none">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <GraduationCap className="size-5 text-muted-foreground" />
@@ -558,12 +576,17 @@ export default function StudentDashboard() {
             <CardContent className="space-y-4">
               <div className="flex flex-wrap gap-2">
                 {student.level && (
-                  <Badge variant="secondary">
+                  <Badge variant="secondary" className="student-dashboard-badge student-dashboard-badge--primary">
                     {student.level === "olevel" ? "O-Level" : "A-Level"}
                   </Badge>
                 )}
                 {student.targetExamYear && (
-                  <Badge variant="outline">Target exam · {student.targetExamYear}</Badge>
+                  <Badge
+                    variant="outline"
+                    className="student-dashboard-badge student-dashboard-badge--outline"
+                  >
+                    Target exam · {student.targetExamYear}
+                  </Badge>
                 )}
               </div>
               <div className="space-y-2">
@@ -571,7 +594,13 @@ export default function StudentDashboard() {
                 {student.subjects.length ? (
                   <div className="flex flex-wrap gap-2">
                     {student.subjects.map((subject) => (
-                      <Badge key={subject} variant="outline">{subject}</Badge>
+                      <Badge
+                        key={subject}
+                        variant="outline"
+                        className="student-dashboard-badge student-dashboard-badge--outline"
+                      >
+                        {subject}
+                      </Badge>
                     ))}
                   </div>
                 ) : (
@@ -594,22 +623,26 @@ function StatCard({
   label,
   value,
   detail,
+  tone,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string;
   detail: string;
+  tone: "blue" | "mint" | "sun" | "coral";
 }) {
   return (
-    <Card className="gap-0 rounded-xl shadow-none">
+    <Card
+      className={`student-dashboard-card student-dashboard-stat student-dashboard-stat--${tone} gap-0 shadow-none`}
+    >
       <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-        <CardDescription>{label}</CardDescription>
-        <div className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        <CardDescription className="student-dashboard-stat-label">{label}</CardDescription>
+        <div className="student-dashboard-stat-icon flex size-10 items-center justify-center rounded-xl">
           {icon}
         </div>
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-semibold tracking-tight tabular-nums">{value}</div>
+        <div className="student-dashboard-stat-value text-2xl font-semibold tracking-tight tabular-nums">{value}</div>
         <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
       </CardContent>
     </Card>

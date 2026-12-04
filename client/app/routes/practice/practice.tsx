@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { readdir } from "node:fs/promises";
-import path from "node:path";
 import { Link, useLoaderData, useNavigate } from "react-router";
+import { asc, desc, eq } from "drizzle-orm";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,10 +13,15 @@ import {
   Layers3,
 } from "lucide-react";
 import type { Route } from "./+types/practice";
+import { db } from "~/db";
+import { practicePaper } from "~/db/schema/quiz";
+import { requireAuth } from "~/lib/auth-client";
+import "../students/student-pages.css";
 
 type Level = "olevel" | "alevel";
 
 type AvailablePaper = {
+  id: string;
   level: Level;
   subject: string;
   year: number;
@@ -30,6 +34,10 @@ type PracticeConfig = {
   year: number | null;
   paper: AvailablePaper | null;
 };
+
+export function headers() {
+  return { "Cache-Control": "private, no-store" };
+}
 
 const LEVEL_DETAILS: Record<Level, { title: string; description: string }> = {
   olevel: {
@@ -48,49 +56,24 @@ function toSubjectLabel(subject: string) {
     .replace(/\b\w/g, character => character.toUpperCase());
 }
 
-export async function loader(_: Route.LoaderArgs) {
-  const questionsDirectory = path.resolve(process.cwd(), "public", "data", "questions");
-  const availablePapers: AvailablePaper[] = [];
-
-  const levelEntries = await readdir(questionsDirectory, { withFileTypes: true });
-  for (const levelEntry of levelEntries) {
-    if (!levelEntry.isDirectory() || !["olevel", "alevel"].includes(levelEntry.name)) continue;
-    const level = levelEntry.name as Level;
-    const subjectDirectory = path.join(questionsDirectory, level);
-    const subjectEntries = await readdir(subjectDirectory, { withFileTypes: true });
-
-    for (const subjectEntry of subjectEntries) {
-      if (!subjectEntry.isDirectory()) continue;
-      const yearDirectory = path.join(subjectDirectory, subjectEntry.name);
-      const yearEntries = await readdir(yearDirectory, { withFileTypes: true });
-
-      for (const yearEntry of yearEntries) {
-        if (!yearEntry.isDirectory() || !/^\d{4}$/.test(yearEntry.name)) continue;
-        const paperDirectory = path.join(yearDirectory, yearEntry.name);
-        const paperEntries = await readdir(paperDirectory, { withFileTypes: true });
-
-        for (const paperEntry of paperEntries) {
-          const paperMatch = paperEntry.name.match(/^(paper\d+)\.json$/i);
-          if (!paperEntry.isFile() || !paperMatch) continue;
-
-          availablePapers.push({
-            level,
-            subject: subjectEntry.name.toLowerCase(),
-            year: Number(yearEntry.name),
-            paper: paperMatch[1].toLowerCase(),
-          });
-        }
-      }
-    }
-  }
-
-  availablePapers.sort((a, b) =>
-    a.level.localeCompare(b.level)
-    || a.subject.localeCompare(b.subject)
-    || b.year - a.year
-    || a.paper.localeCompare(b.paper)
-  );
-
+export async function loader({ request }: Route.LoaderArgs) {
+  await requireAuth(request);
+  const availablePapers: AvailablePaper[] = await db
+    .select({
+      id: practicePaper.id,
+      level: practicePaper.level,
+      subject: practicePaper.subject,
+      year: practicePaper.year,
+      paper: practicePaper.paper,
+    })
+    .from(practicePaper)
+    .where(eq(practicePaper.isPublished, true))
+    .orderBy(
+      asc(practicePaper.level),
+      asc(practicePaper.subject),
+      desc(practicePaper.year),
+      asc(practicePaper.paper),
+    );
   return { availablePapers };
 }
 
@@ -147,14 +130,13 @@ export default function PracticePage() {
 
   const startPractice = () => {
     if (!config.paper) return;
-    const { level, subject, year, paper } = config.paper;
-    navigate(`/practice/${level}-${subject}-${year}-${paper}`);
+    navigate(`/practice/${config.paper.id}`);
   };
 
   const renderChoices = () => {
     if (availablePapers.length === 0) {
       return (
-        <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+        <div className="practice-empty-state rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
           <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-primary/5 text-primary">
             <FileQuestion size={22} aria-hidden="true" />
           </span>
@@ -185,7 +167,7 @@ export default function PracticePage() {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => chooseLevel(level)}
-                className={`group rounded-2xl border p-5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-6 ${
+                className={`practice-choice group rounded-2xl border p-5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:p-6 ${
                   selected
                     ? "border-primary bg-primary/5 shadow-sm"
                     : "border-border bg-card hover:border-primary/40 hover:shadow-sm"
@@ -228,7 +210,7 @@ export default function PracticePage() {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => chooseSubject(subject)}
-                className={`flex min-h-16 items-center gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                className={`practice-choice flex min-h-16 items-center gap-3 rounded-xl border px-4 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   selected
                     ? "border-primary bg-primary/5"
                     : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
@@ -264,7 +246,7 @@ export default function PracticePage() {
                 type="button"
                 aria-pressed={selected}
                 onClick={() => chooseYear(year)}
-                className={`flex min-h-14 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                className={`practice-choice flex min-h-14 items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                   selected
                     ? "border-primary bg-primary text-primary-foreground shadow-sm"
                     : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/40"
@@ -280,7 +262,7 @@ export default function PracticePage() {
     }
 
     return (
-      <div className="space-y-3">
+      <div className="flex flex-col gap-3">
         {papers.map(paper => {
           const selected = config.paper === paper;
           const paperNumber = paper.paper.replace(/^paper/i, "");
@@ -290,7 +272,7 @@ export default function PracticePage() {
               type="button"
               aria-pressed={selected}
               onClick={() => setConfig(previous => ({ ...previous, paper }))}
-              className={`flex min-h-20 w-full items-center gap-4 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+              className={`practice-choice flex min-h-20 w-full items-center gap-4 rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
                 selected
                   ? "border-primary bg-primary/5"
                   : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
@@ -330,31 +312,31 @@ export default function PracticePage() {
   ][currentStep - 1];
 
   return (
-    <main className="min-h-full bg-background px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+    <main className="karatu-practice min-h-full px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <div className="mx-auto max-w-5xl">
         <div className="mb-6 sm:mb-8">
           <Link
             to="/students"
-            className="inline-flex min-h-9 items-center gap-2 rounded-lg text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="practice-back-link inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <ArrowLeft size={16} aria-hidden="true" />
             Back to dashboard
           </Link>
         </div>
 
-        <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8 lg:p-10">
-          <div className="flex flex-col gap-6 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between sm:gap-10 sm:pb-8">
+        <section className="practice-setup-panel rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8 lg:p-10">
+          <div className="practice-setup-heading flex flex-col gap-6 border-b border-border pb-6 sm:flex-row sm:items-start sm:justify-between sm:gap-10 sm:pb-8">
             <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-secondary">Past paper practice</p>
-              <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              <p className="practice-eyebrow text-sm font-bold text-secondary">Past paper practice</p>
+              <h1 className="practice-setup-title mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Build confidence, one question at a time
               </h1>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              <p className="practice-setup-description mt-2 text-sm leading-6 text-muted-foreground">
                 Choose an available GCE paper and work through questions at your own pace.
               </p>
             </div>
             {availablePapers.length > 0 && (
-              <div className="flex shrink-0 items-center gap-2 rounded-xl bg-muted/60 px-3 py-2 text-xs font-medium text-muted-foreground">
+              <div className="practice-paper-count flex shrink-0 items-center gap-2 rounded-xl bg-muted/60 px-3 py-2 text-xs font-medium text-muted-foreground">
                 <FileQuestion size={16} aria-hidden="true" className="text-primary" />
                 {availablePapers.length} {availablePapers.length === 1 ? "paper" : "papers"} available
               </div>
@@ -363,7 +345,7 @@ export default function PracticePage() {
 
           {availablePapers.length > 0 && (
             <div className="py-6 sm:py-8">
-              <ol aria-label="Practice setup progress" className="mb-8 flex items-center">
+              <ol aria-label="Practice setup progress" className="practice-stepper mb-8 flex items-center">
                 {steps.map((step, index) => {
                   const stepNumber = index + 1;
                   const isComplete = stepNumber < currentStep;
@@ -397,17 +379,17 @@ export default function PracticePage() {
               </ol>
 
               <div className="mb-5">
-                <p className="text-xs font-semibold text-primary">Step {currentStep} of {steps.length}</p>
-                <h2 className="mt-1 text-xl font-semibold text-foreground">{stepTitle}</h2>
+                <p className="practice-step-kicker text-xs font-bold text-primary">Step {currentStep} of {steps.length}</p>
+                <h2 className="practice-step-title mt-1 text-xl font-semibold text-foreground">{stepTitle}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">{stepDescription}</p>
               </div>
 
-              <div key={currentStep} className="animate-in fade-in duration-200">
+              <div key={currentStep} className="practice-choice-stage animate-in fade-in duration-200">
                 {renderChoices()}
               </div>
 
               {config.paper && (
-                <div className="mt-6 rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+                <div className="practice-selected-paper mt-6 rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
                   <span className="font-semibold text-foreground">Selected:</span>{" "}
                   {config.level === "alevel" ? "A-Level" : "O-Level"} ·{" "}
                   {toSubjectLabel(config.subject ?? "")} · {config.year} · Paper{" "}
@@ -418,7 +400,7 @@ export default function PracticePage() {
           )}
 
           {availablePapers.length > 0 && (
-            <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
+            <div className="practice-setup-actions flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
               <button
                 type="button"
                 onClick={() => {

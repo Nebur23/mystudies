@@ -1,7 +1,9 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
 export default [
+  route("api/quiz/answer", "routes/api.quiz.answer.ts"),
   route("api/quiz/submit", "routes/api.quiz.submit.ts"),
+  route("api/practice/figures", "routes/api.practice.figures.ts"),
   route("api/uploadthing", "routes/api.uploadthing.ts"),
   route("api/profile/:username", "routes/api.profile.$username.ts"),
   route("/api/profile/update", "routes/api.profile.update.ts"),
@@ -29,6 +31,7 @@ export default [
 
     route("/admin/courses/new", "routes/admin/admin.courses.new.tsx"),
     route("/admin/library/upload", "routes/admin/admin.library.upload.tsx"),
+    route("/admin/practice/new", "routes/admin/admin.practice.new.tsx"),
 
 
     route("discover", "routes/profile/discover.tsx"),

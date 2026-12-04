@@ -1,5 +1,4 @@
 import { Button } from "~/components/ui/button";
-import { HeroCards } from "./HeroCards";
 import HeroImg from "~/assets/ybg.png";
 import { useNavigate } from "react-router";
 import { ArrowRight, Book, Video } from "lucide-react";

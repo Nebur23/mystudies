@@ -39,8 +39,8 @@ export function CourseNotes({ lessonId, lessonTitle, userId }: Props) {
   }, [note, lessonId, userId]);
 
   return (
-    <div className="space-y-4">
-      <div className="rounded-xl border border-border bg-card p-4">
+    <div className="course-detail-notes flex flex-col gap-4">
+      <div className="course-detail-note-editor rounded-xl border border-border bg-card p-4">
         <div className="mb-3 flex items-start justify-between gap-3">
           <h3 className="text-sm font-semibold text-foreground">
             My notes
@@ -66,7 +66,7 @@ export function CourseNotes({ lessonId, lessonTitle, userId }: Props) {
           value={note}
           onChange={e => { setNote(e.target.value); setSaved(false); }}
           placeholder={`Notes for "${lessonTitle || "this lesson"}"...\n\nTip: Include timestamps like [4:20] to mark key moments.`}
-          className="h-48 w-full resize-y rounded-lg border border-border bg-background p-3 text-sm leading-relaxed text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
+          className="course-detail-note-input h-48 w-full resize-y rounded-lg border border-border bg-background p-3 text-sm leading-relaxed text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15"
         />
         <p className="mt-2 text-right text-xs text-muted-foreground">{note.length} characters · auto-saved</p>
       </div>

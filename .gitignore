@@ -5,3 +5,4 @@
 **/.env*
 **/*.tsbuildinfo
 TODO.md
+.agent/*

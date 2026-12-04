@@ -10,6 +10,7 @@ import { db } from "~/db";
 import { resource, resourceCategory, resourceBookmark } from "~/db/schema/library";
 import { requireAuth } from "~/lib/auth-client";
 import { eq, and, or, asc, inArray, sql } from "drizzle-orm";
+import "./student-pages.css";
 
 // ── SVG category illustrations ────────────────────────────────────────────────
 import Paper from "~/assets/library/paper.svg";
@@ -20,6 +21,10 @@ import MakingSchema from "~/assets/library/solutions.svg";
 import Syllabus from "~/assets/library/syllabus.svg";
 import Practice from "~/assets/library/Yellow Quiz.svg";
 import type { Route } from "./+types/library";
+
+export function headers() {
+    return { "Cache-Control": "private, no-store" };
+}
 
 // ✅ Map slug → illustration
 const CAT_ILLUSTRATION: Record<string, string> = {
@@ -241,16 +246,16 @@ export default function LibraryPage() {
 
     return (
         <div
-            className="min-h-screen bg-background pb-20"
+            className="karatu-library min-h-screen pb-20"
         >
             {/* ── Sticky header ────────────────────────────────────────────── */}
-            <header className="sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur supports-backdrop-filter:bg-background/85">
-                <div className="space-y-3 px-4 pb-3 pt-4 sm:px-6 lg:px-8">
+            <header className="library-toolbar sticky top-0 z-20 border-b border-border bg-background/95 shadow-sm backdrop-blur supports-backdrop-filter:bg-background/85">
+                <div className="library-toolbar-inner space-y-3 px-4 pb-3 pt-4 sm:px-6 lg:px-8">
 
                     {/* Title row */}
                     <div className="flex items-center justify-between gap-4">
                         <div>
-                            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+                            <h1 className="library-title text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                                 Library
                             </h1>
                             <p className="mt-1 text-sm text-muted-foreground">
@@ -259,9 +264,10 @@ export default function LibraryPage() {
                         </div>
                         <button
                             type="button"
+                            data-active={currentFilters.filter === "bookmarked"}
                             aria-pressed={currentFilters.filter === "bookmarked"}
                             onClick={() => setFilter("filter", currentFilters.filter === "bookmarked" ? null : "bookmarked")}
-                            className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all ${currentFilters.filter === "bookmarked"
+                            className={`library-saved-toggle flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all ${currentFilters.filter === "bookmarked"
                                 ? "border-primary bg-primary text-primary-foreground shadow-sm"
                                 : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
                                 }`}
@@ -272,7 +278,7 @@ export default function LibraryPage() {
                     </div>
 
                     {/* Search */}
-                    <div className="relative hidden">
+                    <div className="library-search relative">
                         <label htmlFor="library-search" className="sr-only">Search library resources</label>
                         <Search size={16} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
                         <input
@@ -281,7 +287,7 @@ export default function LibraryPage() {
                             value={localSearch}
                             onChange={e => handleSearchChange(e.target.value)}
                             placeholder="Search papers, textbooks, subjects…"
-                            className="w-full rounded-xl border border-border bg-card py-3.5 pl-10 pr-10 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
+                            className="library-search-input w-full rounded-xl border border-border bg-card py-3.5 pl-10 pr-10 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15"
                         />
                         {localSearch && (
                             <button
@@ -296,15 +302,16 @@ export default function LibraryPage() {
                     </div>
 
                     {/* ✅ YouTube-style horizontal pill filters — no dividers */}
-                    <div className="flex gap-2 overflow-x-auto pb-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                    <div className="library-filter-strip flex gap-2 overflow-x-auto pb-0.5 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                         {/* Level chips */}
                         {(["olevel", "alevel"] as const).map(l => (
                             <button
                                 key={l}
                                 type="button"
+                                data-active={currentFilters.level === l}
                                 aria-pressed={currentFilters.level === l}
                                 onClick={() => setFilter("level", currentFilters.level === l ? null : l)}
-                                className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition-all ${currentFilters.level === l
+                                className={`library-level-filter min-h-11 shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${currentFilters.level === l
                                         ? l === "olevel"
                                             ? "bg-sky-500 text-white border-sky-500"
                                             : "bg-violet-500 text-white border-violet-500"
@@ -317,9 +324,10 @@ export default function LibraryPage() {
                         {/* Filters button — always last, no ml-auto (scroll container) */}
                         <button
                             type="button"
+                            data-active={activeFilterCount > 0}
                             aria-label="Open library filters"
                             onClick={() => setFilterOpen(true)}
-                            className={`shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-all ${activeFilterCount > 0
+                            className={`library-open-filters flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${activeFilterCount > 0
                                     ? "bg-stone-800 text-white border-stone-800"
                                     : "bg-white text-stone-600 border-stone-200 hover:border-stone-300"
                                 }`}
@@ -331,12 +339,12 @@ export default function LibraryPage() {
                 </div>
             </header>
 
-            <main className="mx-auto max-w-7xl space-y-10 px-4 py-7 sm:px-6 lg:px-8">
+            <main className="library-main mx-auto flex max-w-7xl flex-col gap-10 px-4 py-7 sm:px-6 lg:px-8">
 
                 {/* ── Category grid ──────────────────────────────────────────── */}
                 {showCategoryGrid && (
                     <section>
-                        <p className="mb-4 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
+                        <p className="library-section-title mb-4 text-sm font-bold text-foreground">
                             Browse by type
                         </p>
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -347,34 +355,35 @@ export default function LibraryPage() {
                                     <button
                                         key={cat.id}
                                         type="button"
+                                        data-category={cat.slug}
                                         onClick={() => setFilter("category", cat.slug)}
-                                        className={`group relative flex min-h-[140px] flex-col justify-between overflow-hidden rounded-2xl border p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${cfg.bg} ${cfg.border}`}
+                                        className={`library-category-card group relative flex min-h-[140px] flex-col justify-between overflow-hidden rounded-2xl border p-5 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${cfg.bg} ${cfg.border}`}
                                     >
                                         {/* Accent bar */}
-                                        <div className={`absolute top-0 left-0 right-0 h-0.5 ${cfg.accent}`} />
+                                        <div className={`library-category-accent absolute top-0 left-0 right-0 h-0.5 ${cfg.accent}`} />
 
                                         {/* ✅ SVG illustration — replaces emoji */}
                                         {illustration ? (
                                             <img
                                                 src={illustration}
                                                 alt=""
-                                                className="w-10 h-10 object-contain"
+                                                className="library-category-illustration w-10 h-10 object-contain"
                                             />
                                         ) : (
                                             <span className="text-2xl">{cat.icon}</span>
                                         )}
 
                                         <div>
-                                            <p className={`text-sm font-bold ${cfg.text}`}>
+                                            <p className={`library-category-name text-sm font-bold ${cfg.text}`}>
                                                 {cat.name}
                                             </p>
-                                            <p className="text-xs text-stone-400 mt-0.5">
+                                            <p className="library-category-count mt-0.5 text-xs">
                                                 {cat.count} files
                                             </p>
                                         </div>
 
                                         {/* Ghost count watermark */}
-                                        <span className={`absolute bottom-2 right-3 text-3xl font-black opacity-[0.04] ${cfg.text} pointer-events-none select-none`}>
+                                        <span className={`library-category-watermark pointer-events-none absolute bottom-2 right-3 select-none text-3xl font-black opacity-[0.04] ${cfg.text}`}>
                                             {cat.count}
                                         </span>
                                     </button>
@@ -444,7 +453,7 @@ export default function LibraryPage() {
                 <section>
                     <div className="flex items-center justify-between mb-4">
                         {isFiltering ? (
-                            <span className="flex items-center gap-1.5 text-xs text-stone-500">
+                            <span role="status" aria-live="polite" className="library-result-count flex items-center gap-1.5 text-xs text-stone-500">
                                 <Sparkles size={11} className="text-amber-500" />
                                 {resources.length} result{resources.length !== 1 ? "s" : ""}
                                 {currentFilters.search && (
@@ -454,7 +463,7 @@ export default function LibraryPage() {
                                 )}
                             </span>
                         ) : (
-                            <p className="text-[10px] font-bold tracking-widest text-stone-400 uppercase">
+                            <p className="library-section-title text-sm font-bold text-foreground">
                                 All resources
                             </p>
                         )}
@@ -470,7 +479,7 @@ export default function LibraryPage() {
                     </div>
 
                     {resources.length === 0 ? (
-                        <div className="space-y-3 rounded-3xl border border-dashed border-border bg-card/60 px-5 py-16 text-center">
+                        <div className="library-empty-state space-y-3 rounded-3xl border border-dashed border-border bg-card/60 px-5 py-16 text-center">
                             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-muted">
                                 <FileText size={26} className="text-stone-400" />
                             </div>
@@ -485,7 +494,7 @@ export default function LibraryPage() {
                             </button>
                         </div>
                     ) : (
-                        <div className="space-y-3">
+                        <div className="library-resource-list flex flex-col gap-3">
                             {resources.map(r => (
                                 <ResourceCard
                                     key={r.id}
