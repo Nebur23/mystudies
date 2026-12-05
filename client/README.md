@@ -56,6 +56,7 @@ Copy and configure your environment variables for auth, database, PostHog, and u
 Example vars may include:
 
 - `DATABASE_URL`
+- `BETTER_AUTH_URL` (preferred at runtime; `VITE_BETTER_AUTH_URL` remains supported as a fallback)
 - `VITE_PUBLIC_POSTHOG_PROJECT_TOKEN`
 - `VITE_PUBLIC_POSTHOG_HOST`
 - `UPLOADTHING_KEY`
