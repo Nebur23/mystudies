@@ -1,6 +1,7 @@
 import { type RouteConfig, index, layout, route } from "@react-router/dev/routes";
 
 export default [
+  route("api/auth/*", "routes/api.auth.proxy.ts"),
   route("api/quiz/answer", "routes/api.quiz.answer.ts"),
   route("api/quiz/submit", "routes/api.quiz.submit.ts"),
   route("api/practice/figures", "routes/api.practice.figures.ts"),

@@ -67,6 +67,7 @@ Example vars may include:
 - Build the app with `npm run build` or `bun run react-router build`
 - Deploy the generated `build/` directory and server entrypoint
 - If using Docker Compose, provide runtime variables through the service's `env_file`; the image does not include local `.env` files.
+- The client proxies browser auth requests through its own `/api/auth/*` origin. Add the public frontend origin to the API's `TRUSTED_ORIGINS` and provide `BETTER_AUTH_URL` (or `VITE_BETTER_AUTH_URL`) to the client service as the API upstream.
 - Ensure the service exposes the correct port and uses the built artifacts
 
 ## Project structure

@@ -1,19 +1,11 @@
-import { createAuthClient } from "better-auth/react" // make sure to import from better-auth/react
+import { createAuthClient } from "better-auth/react";
 import { redirect } from "react-router";
 import type { Session } from "./auth-types";
-
-declare global {
-  interface Window {
-    __MY_STUDIES_CONFIG__?: {
-      betterAuthUrl: string;
-    };
-  }
-}
 
 const baseURL =
   typeof window === "undefined"
     ? process.env.BETTER_AUTH_URL || process.env.VITE_BETTER_AUTH_URL
-    : window.__MY_STUDIES_CONFIG__?.betterAuthUrl;
+    : window.location.origin;
 
 if (!baseURL) {
   throw new Error("BETTER_AUTH_URL or VITE_BETTER_AUTH_URL is not defined in the runtime environment.");

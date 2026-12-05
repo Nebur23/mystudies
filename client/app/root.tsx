@@ -5,7 +5,6 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLoaderData,
   useNavigation
 } from "react-router";
 
@@ -19,19 +18,6 @@ import { useEffect, useRef, useState } from "react";
 import { TooltipProvider } from "~/components/ui/tooltip"
 
 export const middleware: Route.MiddlewareFunction[] = [posthogMiddleware];
-
-export function loader(_args: Route.LoaderArgs) {
-  const betterAuthUrl =
-    process.env.BETTER_AUTH_URL || process.env.VITE_BETTER_AUTH_URL;
-
-  if (!betterAuthUrl) {
-    throw new Error(
-      "BETTER_AUTH_URL or VITE_BETTER_AUTH_URL is not defined in the runtime environment.",
-    );
-  }
-
-  return { betterAuthUrl };
-}
 
 
 
@@ -139,19 +125,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const { betterAuthUrl } = useLoaderData<typeof loader>();
-  const runtimeConfig = JSON.stringify({ betterAuthUrl }).replace(/</g, "\\u003c");
-
-  return (
-    <>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `window.__MY_STUDIES_CONFIG__ = ${runtimeConfig};`,
-        }}
-      />
-      <Outlet />
-    </>
-  );
+  return <Outlet />;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
