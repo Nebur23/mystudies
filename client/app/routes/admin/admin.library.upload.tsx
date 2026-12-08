@@ -9,13 +9,13 @@ import { db } from "~/db";
 import { resource, resourceCategory } from "~/db/schema/library";
 import { asc } from "drizzle-orm";
 import type { Route } from "./+types/admin.library.upload";
-import { useCompressedUpload } from "~/utils/uploadthing";
+import { useCompressedUpload, useUploadThing } from "~/utils/uploadthing";
 import { toast } from "sonner";
+import "./admin-form-theme.css";
 
 const SUBJECTS = [
     "Mathematics", "Further Mathematics", "Physics", "Chemistry", "Biology",
-    "English Language", "French", "Geography", "History", "Economics",
-    "Computer Science", "Technical Drawing", "Food & Nutrition",
+    "Computer Science","ICT"
 ];
 
 const ACCEPTED_TYPES = ".pdf,.doc,.docx,.zip,.ppt,.pptx";
@@ -41,6 +41,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     const title = (formData.get("title") as string)?.trim();
     const categoryId = (formData.get("categoryId") as string)?.trim();
+    const name =  (formData.get("name") as string)?.trim();
     const subject = (formData.get("subject") as string)?.trim();
     const levelRaw = formData.get("level") as string;
     const year = formData.get("year") as string;
@@ -66,12 +67,13 @@ export async function action({ request }: Route.ActionArgs) {
         title,
         slug,
         categoryId,
+        name,
         subject,
         level: levelRaw as "olevel" | "alevel" | "both",
         year: year ? parseInt(year) : null,
         description: description || null,
         fileUrl,
-        thumbnailUrl,           // ✅ stored from UploadThing
+        thumbnailUrl,          
         fileType: fileType as any,
         fileSize: fileSize ? parseInt(fileSize) : null,
         isPublished,
@@ -132,20 +134,23 @@ export default function AdminUploadPage() {
     const { startUpload: startThumbnailUpload } = useCompressedUpload("imageUploader", {
         onUploadBegin: () => setIsUploadingThumb(true),
         onClientUploadComplete: () => setIsUploadingThumb(false),
-        onUploadError: () => {
+        onUploadError: (error) => {
             setIsUploadingThumb(false);
-            toast.error("Thumbnail upload failed");
+            toast.error(`Thumbnail upload failed: ${error.message}`);
         },
     });
 
-    const { startUpload: startResourceUpload } = useCompressedUpload("resourceUploader", {
+
+     const { startUpload: startResourceUpload } = useUploadThing("resourceUploader", {
         onUploadBegin: () => setIsUploadingResource(true),
         onClientUploadComplete: () => setIsUploadingResource(false),
-        onUploadError: () => {
+        onUploadError: (error) => {
             setIsUploadingResource(false);
-            toast.error("Resource file upload failed");
+            toast.error(`Resource upload failed: ${error.message}`);
+            console.error("Resource upload error:", error);
+            console.error("Resource upload error [details]:", error)
         },
-    });
+    })
 
 
     // Redirect after success
@@ -172,14 +177,29 @@ export default function AdminUploadPage() {
             return;
         }
 
-        // 1. Upload both files in parallel — faster than sequential
-        const [thumbnailResult, resourceResult] = await Promise.all([
+        // The thumbnail is optional, so its failure must not cancel the resource upload.
+        const [thumbnailResult, resourceResult] = await Promise.allSettled([
             thumbnailFile ? startThumbnailUpload([thumbnailFile]) : Promise.resolve(null),
             startResourceUpload([resourceFile]),
         ]);
 
-        const thumbnailUrl = thumbnailResult?.[0]?.ufsUrl ?? null;
-        const resourceUrl = resourceResult?.[0]?.ufsUrl;
+        if (thumbnailResult.status === "rejected") {
+            toast.error("Thumbnail upload failed; continuing without it");
+        }
+        if (resourceResult.status === "rejected") {
+            toast.error("Resource file upload failed — please try again");
+            return;
+        }
+        if (resourceResult.value === undefined) {
+            return;
+        }
+
+        const thumbnailUrl =
+            thumbnailResult.status === "fulfilled"
+                ? thumbnailResult.value?.[0]?.ufsUrl ?? null
+                : null;
+        const resourceUrl = resourceResult.value[0]?.ufsUrl;
+
 
         if (!resourceUrl) {
             toast.error("Resource upload failed — please try again");
@@ -193,6 +213,7 @@ export default function AdminUploadPage() {
         fd.append("thumbnailUrl", thumbnailUrl ?? ""); // ✅ real UploadThing URL
         fd.append("fileType", fileTypeFromName(resourceFile.name));
         fd.append("fileSize", String(resourceFile.size));
+        fd.append("name",resourceFile.name)
 
         fetcher.submit(fd, { method: "POST" });
     };
@@ -210,11 +231,10 @@ export default function AdminUploadPage() {
 
     return (
         <div
-            className="min-h-screen bg-zinc-950 text-zinc-100 pb-28"
-            style={{ fontFamily: "'DM Mono', monospace" }}
+            className="admin-library-upload min-h-screen bg-zinc-950 text-zinc-100 pb-28"
         >
             {/* Header */}
-            <header className="sticky top-0 z-10 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
+            <header className="admin-form-header sticky top-0 z-10 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
                 <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
                     <button
                         type="button"
@@ -501,7 +521,7 @@ export default function AdminUploadPage() {
                 )}
 
                 {/* ── Sticky footer ── */}
-                <div className="fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur border-t border-zinc-800 px-4 py-4">
+                <div className="admin-form-footer fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur border-t border-zinc-800 px-4 py-4">
                     <div className="max-w-2xl mx-auto flex items-center gap-4">
 
                         {/* Publish toggle */}

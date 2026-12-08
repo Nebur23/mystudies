@@ -10,6 +10,7 @@ type PracticeFigureUploaderProps = {
   onUploaded: (figure: PracticeFigure) => void;
   onFileRemoved: (fileKey: string) => void;
   onUploadingChange: (isUploading: boolean) => void;
+  disabled?: boolean;
 };
 
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
@@ -20,6 +21,7 @@ export function PracticeFigureUploader({
   onUploaded,
   onFileRemoved,
   onUploadingChange,
+  disabled = false,
 }: PracticeFigureUploaderProps) {
   const [error, setError] = useState<string | null>(null);
   const [isCleaningUp, setIsCleaningUp] = useState(false);
@@ -27,14 +29,15 @@ export function PracticeFigureUploader({
   const { startUpload, isUploading } = useCompressedUpload("practiceFigureUploader", {
     onUploadError: (uploadError) => setError(uploadError.message),
   });
-  const isBusy = isProcessing || isUploading || isCleaningUp;
+  const isUploadBusy = isProcessing || isUploading || isCleaningUp;
+  const isBusy = disabled || isUploadBusy;
   const reportedUploading = useRef(false);
 
   useEffect(() => {
-    if (reportedUploading.current === isBusy) return;
-    reportedUploading.current = isBusy;
-    onUploadingChange(isBusy);
-  }, [isBusy, onUploadingChange]);
+    if (reportedUploading.current === isUploadBusy) return;
+    reportedUploading.current = isUploadBusy;
+    onUploadingChange(isUploadBusy);
+  }, [isUploadBusy, onUploadingChange]);
 
   useEffect(() => () => {
     if (reportedUploading.current) onUploadingChange(false);
@@ -117,14 +120,22 @@ export function PracticeFigureUploader({
       </div>
 
       <label className={`inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted ${isBusy ? "pointer-events-none opacity-60" : ""}`}>
-        {isBusy ? (
+        {isUploadBusy ? (
           <Loader2 size={14} aria-hidden="true" className="animate-spin" />
         ) : figure ? (
           <CheckCircle2 size={14} aria-hidden="true" />
         ) : (
           <Upload size={14} aria-hidden="true" />
         )}
-        {isCleaningUp ? "Cleaning up…" : isBusy ? "Uploading…" : figure ? "Replace image" : "Upload image"}
+        {isCleaningUp
+          ? "Cleaning up…"
+          : isUploadBusy
+            ? "Uploading…"
+            : disabled
+              ? "Saved"
+              : figure
+                ? "Replace image"
+                : "Upload image"}
         <input
           type="file"
           accept="image/*"

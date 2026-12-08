@@ -23,6 +23,7 @@ import Practice from "~/assets/library/Yellow Quiz.svg";
 import { OfflinePdfCache } from "~/components/pwa/OfflinePdfCache";
 import type { Route } from "./+types/library.$slug";
 import "./student-pages.css";
+import { toast } from "sonner";
 
 // ✅ Map slug → illustration
 const CAT_ILLUSTRATION: Record<string, string> = {
@@ -43,7 +44,6 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
   };
 }
 
-// ── Loader ────────────────────────────────────────────────────────────────────
 export async function loader({ params, request }: Route.LoaderArgs) {
   const session = await requireAuth(request);
 
@@ -51,6 +51,7 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     .select({
       id: resource.id,
       title: resource.title,
+      name: resource.name,
       slug: resource.slug,
       description: resource.description,
       level: resource.level,
@@ -168,19 +169,56 @@ export default function ResourceDetailPage() {
   const [downloaded, setDownloaded] = useState(hasDownloaded);
   const [copyDone, setCopyDone] = useState(false);
 
+  const [isBlobDownloading, setIsBlobDownloading] = useState(false);
+
+
   useEffect(() => {
-    if (downloadFetcher.data?.success && downloadFetcher.data.downloadUrl) {
-      const a = document.createElement("a");
-      a.href = downloadFetcher.data.downloadUrl;
-      a.download = downloadFetcher.data.fileName;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setDownloaded(true);
+    const data = downloadFetcher.data;
+    if (!data?.success || !data?.downloadUrl) {
+
+      //toast.error(data.error);
+      return
     }
+
+    let cancelled = false;
+
+    const saveFile = async () => {
+      try {
+        setIsBlobDownloading(true);
+        const response = await fetch(data.downloadUrl);
+        if (!response.ok) throw new Error("Failed to fetch file from storage");
+
+        const blob = await response.blob();
+        if (cancelled) return;
+
+        const blobUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = data.fileName || r.name || "download";
+        document.body.appendChild(link);
+        link.click();
+
+        link.remove();
+        window.URL.revokeObjectURL(blobUrl);
+      } catch (err) {
+        console.error("Download failed:", err);
+        // Fallback if CORS or memory fails
+        window.open(data.downloadUrl, "_blank", "noopener,noreferrer");
+      } finally {
+        if (!cancelled) setIsBlobDownloading(false);
+      }
+    };
+
+    saveFile();
+
+    return () => {
+      cancelled = true;
+    };
   }, [downloadFetcher.data]);
+
+  // Combine fetcher state + blob fetch state for your button spinner:
+  const isDownloading = downloadFetcher.state !== "idle" || isBlobDownloading;
+
 
   const handleDownload = () => {
     posthog?.capture("resource_downloaded", {
@@ -194,7 +232,7 @@ export default function ResourceDetailPage() {
       file_type: r.fileType,
     });
     downloadFetcher.submit(
-      { intent: "download", resourceId: r.id },
+      { intent: "download", resourceId: r.id, resourceName: r.name },
       { method: "POST", action: "/api/library/download" }
     );
   };
@@ -234,7 +272,7 @@ export default function ResourceDetailPage() {
     }
   };
 
-  const isDownloading = downloadFetcher.state !== "idle";
+  //const isDownloading = downloadFetcher.state !== "idle";
   const size = formatBytes(r.fileSize);
 
   return (
@@ -280,107 +318,108 @@ export default function ResourceDetailPage() {
 
         {/* ── Hero block ─────────────────────────────────────────────────────── */}
         <section className="library-detail-hero overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <div className="library-detail-hero-content flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:gap-7 sm:p-8">
-          <div className="library-detail-thumbnail flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-36 sm:w-36">
-            {r.thumbnailUrl ? (
-              <img src={r.thumbnailUrl} alt="" className="w-full h-full object-cover" />
-            ) : (
-              CAT_ILLUSTRATION[r.categorySlug]
-                ? <img src={CAT_ILLUSTRATION[r.categorySlug]} alt="" className="h-20 w-20 object-contain" />
-                : <span className="text-4xl">{r.categoryIcon ?? "📄"}</span>
+          <div className="library-detail-hero-content flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:gap-7 sm:p-8">
+            <div className="library-detail-thumbnail flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-muted shadow-sm sm:h-36 sm:w-36">
+              {r.thumbnailUrl ? (
+                <img src={r.thumbnailUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                CAT_ILLUSTRATION[r.categorySlug]
+                  ? <img src={CAT_ILLUSTRATION[r.categorySlug]} alt="" className="h-20 w-20 object-contain" />
+                  : <span className="text-4xl">{r.categoryIcon ?? "📄"}</span>
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-3">
+              <p className="library-detail-category flex items-center gap-2 text-sm font-bold text-secondary">
+                {CAT_ILLUSTRATION[r.categorySlug] && (
+                  <img
+                    src={CAT_ILLUSTRATION[r.categorySlug]}
+                    alt=""
+                    className="h-6 w-6 object-contain"
+                  />
+                )}
+
+                {r.categoryName}
+              </p>
+              <h1 className="library-detail-title text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
+                {r.title}
+              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide border ${LEVEL_STYLE[r.level] ?? LEVEL_STYLE.both}`}>
+                  {LEVEL_LABEL[r.level] ?? r.level}
+                </span>
+                <span className="rounded-lg border border-border bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
+                  {r.subject}
+                </span>
+                {r.year && (
+                  <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                    <Calendar size={11} /> {r.year}
+                  </span>
+                )}
+                {r.isPremium && (
+                  <span className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg text-[11px] font-bold border border-amber-200">
+                    <Star size={10} className="fill-current" /> Premium
+                  </span>
+                )}
+                {downloaded && (
+                  <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                    <CheckCircle2 size={11} /> Downloaded
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+          <div className="space-y-4 border-t border-border bg-muted/40 px-5 py-5 sm:px-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {FILE_LABEL[r.fileType] ?? r.fileType.toUpperCase()}
+                </p>
+                <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                  {size && <span>{size}</span>}
+                  <span className="flex items-center gap-1.5">
+                    <Download size={13} />
+                    {r.downloadCount.toLocaleString()} downloads
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {r.fileType === "pdf" && (
+                  <Link
+                    to={`/library/${r.slug}/view`}
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    <BookOpen size={16} /> Read online
+                  </Link>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  disabled={isDownloading}
+                  className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${r.isPremium
+                    ? "bg-amber-500 hover:bg-amber-600"
+                    : "bg-primary hover:bg-primary/90"
+                    }`}
+                >
+                  {isDownloading
+                    ? <><Loader2 size={15} className="animate-spin" /> Preparing…</>
+                    : r.isPremium
+                      ? <><Star size={15} className="fill-current" /> Unlock & Download</>
+                      : <><Download size={15} /> Download Free</>}
+                </button>
+              </div>
+            </div>
+            {r.fileType === "pdf" && (
+              <OfflinePdfCache fileUrl={r.fileUrl} fileName={r.title} fileSize={r.fileSize} />
             )}
           </div>
-
-          <div className="min-w-0 flex-1 space-y-3">
-            <p className="library-detail-category flex items-center gap-2 text-sm font-bold text-secondary">
-              {CAT_ILLUSTRATION[r.categorySlug] && (
-                <img
-                  src={CAT_ILLUSTRATION[r.categorySlug]}
-                  alt=""
-                  className="h-6 w-6 object-contain"
-                />
-              )}
-
-              {r.categoryName}
-            </p>
-            <h1 className="library-detail-title text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl lg:text-4xl">
-              {r.title}
-            </h1>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wide border ${LEVEL_STYLE[r.level] ?? LEVEL_STYLE.both}`}>
-                {LEVEL_LABEL[r.level] ?? r.level}
-              </span>
-              <span className="rounded-lg border border-border bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
-                {r.subject}
-              </span>
-              {r.year && (
-                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                  <Calendar size={11} /> {r.year}
-                </span>
-              )}
-              {r.isPremium && (
-                <span className="flex items-center gap-1 px-2.5 py-1 bg-amber-50 text-amber-700 rounded-lg text-[11px] font-bold border border-amber-200">
-                  <Star size={10} className="fill-current" /> Premium
-                </span>
-              )}
-              {/* {downloaded && (
-                <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                  <CheckCircle2 size={11} /> Downloaded
-                </span>
-              )} */}
+          {downloadFetcher.data && !downloadFetcher.data.success && (
+            <div role="alert" className="flex items-center gap-2 border-t border-destructive/20 bg-destructive/5 px-5 py-3 sm:px-8">
+              <AlertCircle size={13} className="shrink-0 text-destructive" />
+              <p className="text-xs text-destructive">Download failed — please try again</p>
             </div>
-          </div>
-        </div>
-        {/* <div className="space-y-4 border-t border-border bg-muted/40 px-5 py-5 sm:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              {FILE_LABEL[r.fileType] ?? r.fileType.toUpperCase()}
-            </p>
-            <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-              {size && <span>{size}</span>}
-              <span className="flex items-center gap-1.5">
-                <Download size={13} />
-                {r.downloadCount.toLocaleString()} downloads
-              </span>
-            </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {r.fileType === "pdf" && (
-                <Link
-                  to={`/library/${r.slug}/view`}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <BookOpen size={16} /> Read online
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={handleDownload}
-                disabled={isDownloading}
-                className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${r.isPremium
-                  ? "bg-amber-500 hover:bg-amber-600"
-                  : "bg-primary hover:bg-primary/90"
-                  }`}
-              >
-                {isDownloading
-                  ? <><Loader2 size={15} className="animate-spin" /> Preparing…</>
-                  : r.isPremium
-                    ? <><Star size={15} className="fill-current" /> Unlock & Download</>
-                    : <><Download size={15} /> Download Free</>}
-              </button>
-            </div>
-          </div>
-          {r.fileType === "pdf" && (
-            <OfflinePdfCache fileUrl={r.fileUrl} fileName={r.title} fileSize={r.fileSize} />
           )}
-        </div> */}
-        {downloadFetcher.data && !downloadFetcher.data.success && (
-          <div role="alert" className="flex items-center gap-2 border-t border-destructive/20 bg-destructive/5 px-5 py-3 sm:px-8">
-            <AlertCircle size={13} className="shrink-0 text-destructive" />
-            <p className="text-xs text-destructive">Download failed — please try again</p>
-          </div>
-        )}
         </section>
 
         {/* ── Description ────────────────────────────────────────────────────── */}

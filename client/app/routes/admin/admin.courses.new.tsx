@@ -14,6 +14,7 @@ import { YoutubeIcon } from "@hugeicons/core-free-icons";
 import { useCompressedUpload } from "~/utils/uploadthing";
 import { toast } from "sonner";
 import type { Route } from "./+types/admin.courses.new";
+import "./admin-form-theme.css";
 
 // ── Server action ─────────────────────────────────────────────────────────────
 export async function action({ request }: Route.ActionArgs) {
@@ -307,7 +308,7 @@ function handleFile(file: File) {
   // ── Success state ───────────────────────────────────────────────────────────
   if (done) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+      <div className="admin-course-editor min-h-screen bg-zinc-950 flex items-center justify-center">
         <div className="text-center space-y-3">
           <CheckCircle2 size={48} className="text-emerald-400 mx-auto" />
           <p className="text-white text-lg font-semibold">Course created!</p>
@@ -321,10 +322,10 @@ function handleFile(file: File) {
 
   // ── Form ────────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen pb-32">
+    <div className="admin-course-editor min-h-screen pb-32">
 
       {/* Top bar */}
-      <header className="sticky top-0 z-20 backdrop-blur border-b border-zinc-800">
+      <header className="admin-form-header sticky top-0 z-20 backdrop-blur border-b border-zinc-800">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
           <button
             type="button"
@@ -565,7 +566,7 @@ function handleFile(file: File) {
         )}
 
         {/* Footer actions */}
-        <div className="fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur border-t border-zinc-800 px-4 py-4">
+        <div className="admin-form-footer fixed bottom-0 left-0 right-0 bg-zinc-950/95 backdrop-blur border-t border-zinc-800 px-4 py-4">
           <div className="max-w-2xl mx-auto flex items-center gap-3">
             {/* Publish toggle */}
             <label className="flex items-center gap-2 cursor-pointer select-none">

@@ -12,6 +12,7 @@ const HOP_BY_HOP_HEADERS = [
 ];
 
 export async function forwardAuthRequest(request: Request): Promise<Response> {
+ 
   const authBaseURL =
     process.env.BETTER_AUTH_URL || process.env.VITE_BETTER_AUTH_URL;
 
@@ -31,6 +32,8 @@ export async function forwardAuthRequest(request: Request): Promise<Response> {
     `${incomingURL.pathname}${incomingURL.search}`,
     upstreamOrigin.origin,
   );
+
+
   const requestHeaders = new Headers(request.headers);
 
   for (const header of HOP_BY_HOP_HEADERS) {

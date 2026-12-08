@@ -26,14 +26,7 @@ export default [
 
   layout("routes/appLayout.tsx", [
     index("routes/home/home.tsx"),
-
     route("onboarding/profile", "routes/profile/onboarding.profile.tsx"),
-
-
-    route("/admin/courses/new", "routes/admin/admin.courses.new.tsx"),
-    route("/admin/library/upload", "routes/admin/admin.library.upload.tsx"),
-    route("/admin/practice/new", "routes/admin/admin.practice.new.tsx"),
-
 
     route("discover", "routes/profile/discover.tsx"),
     route("connections", "routes/connections.tsx"),
@@ -41,14 +34,11 @@ export default [
     route("request-reset-password", "routes/auth/request-reset-password.tsx"),
     route("reset-password", "routes/auth/reset-password.tsx"),
 
-
     route("offline", "./routes/offline.tsx"),
-
 
     // layout("routes/profile/ProfileLayout.tsx", [
     route("profile/me", "routes/profile/profile.tsx"),
     route("profile/settings", "routes/profile/settings.tsx"),
-
 
     // ])
   ]),
@@ -71,12 +61,16 @@ export default [
 
   //route("dashboard", "routes/dashboard/dashboard.tsx"),
 
+  layout("routes/admin/layout.tsx", [
+    route("/admin", "routes/admin/dashboard.tsx"),
+    route("admin/reports", "routes/admin/admin.reports.tsx"),
+    route("/admin/courses/new", "routes/admin/admin.courses.new.tsx"),
+    route("/admin/library/upload", "routes/admin/admin.library.upload.tsx"),
+    route("/admin/practice/new", "routes/admin/admin.practice.new.tsx"),
+  ]),
 
-
-  route("admin/reports", "routes/admin/admin.reports.tsx"),
 
   layout("routes/auth/authLayout.tsx", [
-
     route("sign-in", "routes/auth/signin.tsx"),
     route("sign-up", "routes/auth/signup.tsx"),
   ]),

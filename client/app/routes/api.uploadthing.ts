@@ -6,6 +6,8 @@ import { getSafeSession } from "~/lib/auth-client";
 import { db } from "~/db";
 import { practiceFigureUpload } from "~/db/schema/quiz";
 
+const ALLOWED_EXTENSIONS = [".pdf", ".zip", ".doc", ".docx", ".ppt", ".pptx", "xls", "xlsx"];
+
 const f = createUploadthing();
 
 const uploadRouter = {
@@ -36,14 +38,22 @@ const uploadRouter = {
     }),
   // ✅ new — library resource files (PDF, DOC, ZIP, PPT)
   resourceUploader: f({
-    pdf: { maxFileSize: "256MB", maxFileCount: 1 },
-    "application/zip": { maxFileSize: "64MB", maxFileCount: 1 },
-    "application/msword": { maxFileSize: "64MB", maxFileCount: 1 },
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { maxFileSize: "64MB", maxFileCount: 1 },
-    "application/vnd.ms-powerpoint": { maxFileSize: "64MB", maxFileCount: 1 },
-    "application/vnd.openxmlformats-officedocument.presentationml.presentation": { maxFileSize: "64MB", maxFileCount: 1 },
+    blob: { maxFileSize: "256MB", maxFileCount: 1 },
   })
-    .middleware(async ({ }) => {
+    .middleware(async ({ files }) => {
+      const file = files[0];
+      const name = file.name.toLowerCase();
+
+      const isAllowed = ALLOWED_EXTENSIONS.some((ext) => name.endsWith(ext));
+      if (!isAllowed) {
+        throw new UploadThingError("Unsupported file type.");
+      }
+
+      // Enforce 64MB limit for non-PDF files
+      if (!name.endsWith(".pdf") && file.size > 64 * 1024 * 1024) {
+        throw new UploadThingError("Non-PDF files must be 64MB or smaller.");
+      }
+
       return {};
     })
     .onUploadComplete(async ({ file }) => {

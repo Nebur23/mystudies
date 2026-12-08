@@ -8,7 +8,7 @@ import type { Route } from "./+types/api.library.download";
 const rateLimits = new Map<string, { count: number; resetAt: number }>();
 
 function checkRateLimit(userId: string): void {
-  const now   = Date.now();
+  const now = Date.now();
   const entry = rateLimits.get(userId);
 
   if (entry && now < entry.resetAt) {
@@ -22,9 +22,9 @@ function checkRateLimit(userId: string): void {
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  const session  = await requireAuth(request);
+  const session = await requireAuth(request);
   const formData = await request.formData();
-  const intent   = formData.get("intent") as string;
+  const intent = formData.get("intent") as string;
 
   switch (intent) {
     case "download": return handleDownload(formData, request, session.user.id);
@@ -38,7 +38,6 @@ async function handleDownload(formData: FormData, request: Request, userId: stri
   const resourceId = formData.get("resourceId") as string;
   if (!resourceId) return Response.json({ error: "Missing resourceId" }, { status: 400 });
 
-  // Rate limit
   try {
     checkRateLimit(userId);
   } catch (e: any) {
@@ -48,20 +47,20 @@ async function handleDownload(formData: FormData, request: Request, userId: stri
   const res = await db.query.resource.findFirst({
     where: eq(resource.id, resourceId),
     columns: {
-      id: true, title: true, fileType: true, fileUrl: true,
-      fileSize: true, isPublished: true, isPremium: true,
+      id: true,
+      title: true,
+      fileType: true,
+      fileUrl: true,
+      name: true,
+      fileSize: true,
+      isPublished: true,
+      isPremium: true,
     },
   });
 
   if (!res || !res.isPublished) {
     return Response.json({ error: "Resource not found" }, { status: 404 });
   }
-
-  // Premium gate (extend with subscription check when billing is ready)
-  // if (res.isPremium) {
-  //   const hasAccess = await checkSubscription(userId);
-  //   if (!hasAccess) return Response.json({ error: "Premium required" }, { status: 403 });
-  // }
 
   // Record download + increment atomically
   await Promise.all([
@@ -72,27 +71,25 @@ async function handleDownload(formData: FormData, request: Request, userId: stri
     }),
     db
       .update(resource)
-      // ✅ sql template — NOT resource.downloadCount + 1 (that reads stale JS value)
       .set({ downloadCount: sql`${resource.downloadCount} + 1` })
       .where(eq(resource.id, resourceId)),
   ]);
 
-  // TODO: swap fileUrl for a signed Supabase URL before returning
-  // const { data } = await supabase.storage.from("resources")
-  //   .createSignedUrl(res.fileUrl, 300);
-  // return Response.json({ success: true, downloadUrl: data.signedUrl, ... });
+  // Avoid duplicate extension if res.title already ends with .zip / .pdf
+  const safeFileName = res.name || `${res.title}.${res.fileType}`;
 
   return Response.json({
-    success:     true,
+    success: true,
     downloadUrl: res.fileUrl,
-    fileName:    `${res.title}.${res.fileType}`,
-    fileSize:    res.fileSize,
+    fileName: safeFileName,
+    fileSize: res.fileSize,
   });
 }
 
+
 async function handleBookmark(formData: FormData, userId: string) {
   const resourceId = formData.get("resourceId") as string;
-  const add        = formData.get("action") === "add";
+  const add = formData.get("action") === "add";
 
   if (!resourceId) return Response.json({ error: "Missing resourceId" }, { status: 400 });
 
@@ -106,7 +103,7 @@ async function handleBookmark(formData: FormData, userId: string) {
       .delete(resourceBookmark)
       .where(and(
         eq(resourceBookmark.resourceId, resourceId),
-        eq(resourceBookmark.userId,     userId),
+        eq(resourceBookmark.userId, userId),
       ));
   }
 

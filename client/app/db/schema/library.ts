@@ -29,6 +29,7 @@ export const resource = pgTable("resource", {
   title: text("title").notNull(),
   slug: text("slug").notNull().unique(),
   description: text("description"),
+  name: text("name"),
   
   // Metadata
   level: varchar("level", { enum: ["olevel", "alevel", "both"] }).notNull(),

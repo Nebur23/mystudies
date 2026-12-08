@@ -1,4 +1,4 @@
-import { redirect } from "react-router";
+import { data as routeData, redirect } from "react-router";
 import { eq, and } from "drizzle-orm";
 import { db } from "~/db";
 import { studentProfile } from "~/db/schema/social";
@@ -16,7 +16,7 @@ import { requireAuth, updateUser } from "~/lib/auth-client";
 
 /** "true" | "false" | "1" | "0"  →  boolean */
 const booleanFromString = z
-  .union([z.boolean(), z.string()])
+  .union([z.boolean(), z.enum(["true", "false", "1", "0", "on"])])
   .transform((v) => v === true || v === "true" || v === "1" || v === "on");
 
 /** "2026" | 2026  →  number */
@@ -43,32 +43,42 @@ const arrayFromString = z
 
 const updateProfileSchema = z.object({
   // Identity
-  displayName: z.string().min(2, "Display name must be at least 2 characters").max(50).optional(),
+  displayName: z
+    .string()
+    .trim()
+    .min(2, "Display name must be at least 2 characters")
+    .max(50)
+    .optional(),
   username: z
     .string()
+    .trim()
     .regex(
       /^[a-zA-Z0-9_]{3,20}$/,
       "Username must be 3–20 characters using only letters, numbers, or underscores",
     )
     .optional(),
-  bio: z.string().max(200).optional(),
+  bio: z.string().trim().max(200).optional(),
 
   // Academic
   level: z.enum(["olevel", "alevel"]).optional(),
   school: z.string().max(100).optional(),
   region: z
-    .enum([
-      "adamawa",
-      "centre",
-      "east",
-      "far_north", // was missing from original
-      "littoral",
-      "north",
-      "northwest",
-      "south",
-      "southwest",
-      "west",
+    .union([
+      z.enum([
+        "adamawa",
+        "centre",
+        "east",
+        "far_north",
+        "littoral",
+        "north",
+        "northwest",
+        "south",
+        "southwest",
+        "west",
+      ]),
+      z.literal(""),
     ])
+    .transform((value) => (value === "" ? null : value))
     .optional(),
   subjects: arrayFromString.optional(),
   targetExamYear: numberFromString.pipe(z.number().min(2024).max(2030)).optional(),
@@ -94,6 +104,7 @@ const updateProfileSchema = z.object({
 
   // Onboarding override
   markAsComplete: z.literal("true").optional(),
+  settingsRequest: z.literal("true").optional(),
 });
 
 
@@ -113,7 +124,7 @@ export async function action({ request }: Route.ActionArgs) {
   const validated = updateProfileSchema.safeParse(rawData);
 
   if (!validated.success) {
-    return Response.json(
+    return routeData(
       {
         errors: formatZodErrors(validated.error.flatten().fieldErrors),
         message: "Please fix the errors below before continuing.",
@@ -123,6 +134,7 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   const data = validated.data;
+  const { settingsRequest, markAsComplete, ...profileData } = data;
 
   // console.log("Validated data:", data); // Debug log to inspect validated data
 
@@ -135,7 +147,7 @@ export async function action({ request }: Route.ActionArgs) {
       ),
     });
     if (existing && existing.userId !== session.user.id) {
-      return Response.json(
+      return routeData(
         {
           errors: { username: `@${data.username}: This username is already taken. Please choose another.` },
           message: "Username unavailable.",
@@ -148,7 +160,7 @@ export async function action({ request }: Route.ActionArgs) {
   // ── Build update payload ────────────────────────────────────────────────────
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const updateData: Record<string, any> = {
-    ...data,
+    ...profileData,
     updatedAt: new Date(),
   };
 
@@ -159,19 +171,13 @@ export async function action({ request }: Route.ActionArgs) {
     );
   }
 
+  let previousAvatarUrl: string | null | undefined;
   if (data.avatarUrl) {
-    // Fetch current avatar URL before overwriting
     const profile = await db.query.studentProfile.findFirst({
       where: eq(studentProfile.userId, session.user.id),
       columns: { avatarUrl: true },
     });
-
-    console.log("trying to [delete url]")
-
-    if (profile?.avatarUrl?.includes("yu7tr24azt.ufs.sh")) {
-      await deleteUploadThingFiles(profile.avatarUrl);
-    }
-     console.log("deleted url")
+    previousAvatarUrl = profile?.avatarUrl;
   }
 
   // ── Upsert ──────────────────────────────────────────────────────────────────
@@ -190,14 +196,35 @@ export async function action({ request }: Route.ActionArgs) {
       set: updateData,
     });
 
-  let updatedUser = null;
+  let avatarSyncFailed = false;
+  let avatarCleanupFailed = false;
 
   if (data.avatarUrl) {
-    updatedUser = await updateUser({
+    const requestHeaders = new Headers();
+    const cookie = request.headers.get("cookie");
+    const origin = request.headers.get("origin");
+    if (cookie) requestHeaders.set("cookie", cookie);
+    if (origin) requestHeaders.set("origin", origin);
+
+    const userUpdate = await updateUser({
       image: data.avatarUrl,
+      fetchOptions: { headers: requestHeaders },
     });
+    avatarSyncFailed = Boolean(userUpdate.error);
+  }
 
-
+  if (
+    data.avatarUrl &&
+    previousAvatarUrl &&
+    previousAvatarUrl !== data.avatarUrl &&
+    previousAvatarUrl.includes("yu7tr24azt.ufs.sh") &&
+    !avatarSyncFailed
+  ) {
+    try {
+      await deleteUploadThingFiles(previousAvatarUrl);
+    } catch {
+      avatarCleanupFailed = true;
+    }
   }
 
 
@@ -209,7 +236,7 @@ export async function action({ request }: Route.ActionArgs) {
 
   if (updatedProfile && !updatedProfile.onboardCompletedAt) {
     const completion = calculateProfileCompletion(updatedProfile);
-    const shouldComplete = completion.isComplete || data.markAsComplete === "true";
+    const shouldComplete = completion.isComplete || markAsComplete === "true";
 
     if (shouldComplete) {
       await db
@@ -225,5 +252,43 @@ export async function action({ request }: Route.ActionArgs) {
   });
 
 
+  if (settingsRequest === "true") {
+    return routeData(
+      {
+        success: true,
+        message: "Settings saved successfully.",
+        warning: [
+          avatarSyncFailed &&
+            "The account photo could not be synchronized.",
+          avatarCleanupFailed &&
+            "The previous profile photo could not be removed.",
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined,
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  if (avatarSyncFailed) {
+    return routeData(
+      {
+        message: "The account photo could not be synchronized.",
+      },
+      { status: 502 },
+    );
+  }
+
+  if (avatarCleanupFailed) {
+    return routeData(
+      { message: "The previous profile photo could not be removed." },
+      { status: 502 },
+    );
+  }
+
   return redirect(`/profile/${finalProfile?.username ?? "me"}`);
+}
+
+export function headers() {
+  return { "Cache-Control": "no-store" };
 }
