@@ -15,6 +15,7 @@ export function useCompressedUpload(
   callbacks?: Parameters<typeof useUploadThing>[1]
 ) {
   const ut = useUploadThing(endpoint, callbacks);
+  
 
   const startUpload = async (files: File[], opts?: { maxWidth?: number; maxHeight?: number; quality?: number }) => {
     const compressed = await Promise.all(

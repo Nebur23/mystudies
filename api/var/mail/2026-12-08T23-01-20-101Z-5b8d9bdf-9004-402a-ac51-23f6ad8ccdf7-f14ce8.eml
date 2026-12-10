@@ -1,0 +1,39 @@
+From: Orders <orders@example.com>
+To: rubenloic8@gmail.com
+Subject: Verify your email address
+Date: Tue, 08 Dec 2026 23:01:20 +0000
+Message-ID: <5b8d9bdf-9004-402a-ac51-23f6ad8ccdf7@example.com>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_FnMpiC6iWSeN4mYXJobAuM8k"
+
+--=_FnMpiC6iWSeN4mYXJobAuM8k
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi ruben loic,
+
+Click here (http://localhost:3000/api/auth/verify-email?token=3DeyJhbGciOiJ=
+IUzI1NiJ9.eyJlbWFpbCI6InJ1YmVubG9pYzhAZ21haWwuY29tIiwiaWF0IjoxNzk2NzcwODgwL=
+CJleHAiOjE3OTY3NzQ0ODB9.URxz4j-w64I7YV2P2fmKbTYFoEsfLRUTJngzgGzv9QE&callbac=
+kURL=3D%2F) to verify your email address.
+
+The Karatu Academy team
+--=_FnMpiC6iWSeN4mYXJobAuM8k
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+
+<!DOCTYPE html>
+<html>
+<body>
+    <main></main>
+<p>Hi ruben loic,</p>
+<p>Click <a href=3D"http://localhost:3000/api/auth/verify-email?token=3DeyJ=
+hbGciOiJIUzI1NiJ9.eyJlbWFpbCI6InJ1YmVubG9pYzhAZ21haWwuY29tIiwiaWF0IjoxNzk2N=
+zcwODgwLCJleHAiOjE3OTY3NzQ0ODB9.URxz4j-w64I7YV2P2fmKbTYFoEsfLRUTJngzgGzv9QE=
+&amp;callbackURL=3D%2F">here</a> to verify your email address.</p>
+
+<p>The Karatu Academy team</p></body>
+</html>
+
+--=_FnMpiC6iWSeN4mYXJobAuM8k--

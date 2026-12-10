@@ -93,56 +93,48 @@ export default function ResetPassword() {
     }
 
     return (
-        <Card className="z-50 rounded-md rounded-t-none w-full md:w-105 mx-auto">
-            <CardHeader>
-                <CardTitle className="text-lg md:text-xl">Reset Password</CardTitle>
-
-            </CardHeader>
-            <CardContent>
-                <div className="grid gap-4">
-
-
-                    {/* Password */}
-                    <div className="grid gap-2">
-                        <div className="flex items-center">
-                            <Label htmlFor="password">Reset Password</Label>
-
+        <main className="mx-auto flex min-h-[70vh] w-full max-w-6xl items-center justify-center px-4 py-10 sm:px-6 sm:py-14">
+            <Card className="w-full max-w-md rounded-lg border-border bg-card shadow-none">
+                <CardHeader className="space-y-2 px-6 pb-2 pt-7 sm:px-8 sm:pt-8">
+                    <CardTitle className="font-heading text-2xl font-semibold tracking-tight text-foreground">
+                        Reset password
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="px-6 pb-7 pt-5 sm:px-8 sm:pb-8">
+                    <div className="grid gap-5">
+                        {/* Password */}
+                        <div className="grid gap-2">
+                            <Label htmlFor="password">Reset password</Label>
+                            <PasswordInput
+                                id="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                onBlur={() => validateField("password", password)}
+                                autoComplete="current-password"
+                                placeholder="Password"
+                                aria-invalid={!!errors.password}
+                                aria-describedby={errors.password ? "password-error" : undefined}
+                                className={errors.password ? "border-destructive focus-visible:ring-destructive" : ""}
+                            />
+                            {errors.password && (
+                                <p id="password-error" className="text-xs text-destructive">
+                                    {errors.password}
+                                </p>
+                            )}
                         </div>
-                        <PasswordInput
-                            id="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            onBlur={() => validateField("password", password)}
-                            autoComplete="current-password"
-                            placeholder="Password"
-                            aria-invalid={!!errors.password}
-                            aria-describedby={errors.password ? "password-error" : undefined}
-                            className={errors.password ? "border-destructive focus-visible:ring-destructive" : ""}
-                        />
-                        {errors.password && (
-                            <p id="password-error" className="text-xs text-destructive">
-                                {errors.password}
-                            </p>
-                        )}
+
+                        {/* Submit */}
+                        <Button
+                            type="submit"
+                            className="min-h-11 w-full"
+                            disabled={loading}
+                            onClick={handlePasswordReset}
+                        >
+                            {loading ? <Loader2 size={16} className="animate-spin" /> : "Reset Password"}
+                        </Button>
                     </div>
-
-
-
-                    {/* Submit */}
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={loading}
-                        onClick={handlePasswordReset}
-                    >
-                        {loading ? <Loader2 size={16} className="animate-spin" /> : "Reset Password"}
-                    </Button>
-
-
-
-
-                </div>
-            </CardContent>
-        </Card>
+                </CardContent>
+            </Card>
+        </main>
     );
 }

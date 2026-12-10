@@ -1,6 +1,5 @@
 "use client";
 
-import { Link, useSearchParams } from "react-router";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -14,11 +13,9 @@ import {
     CardHeader,
     CardTitle,
 } from "~/components/ui/card";
-import { Checkbox } from "~/components/ui/checkbox";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { requestPasswordReset, signIn } from "~/lib/auth-client";
-import { PasswordInput } from "~/components/ui/password-input";
+import { requestPasswordReset } from "~/lib/auth-client";
 
 // ─── Zod schema ────────────────────────────────────────────────────────────────
 const requestResetPwdSchema = z.object({
@@ -80,7 +77,7 @@ export default function RequestResetPassword() {
 
         const { data, error } = await requestPasswordReset({
             email,
-            redirectTo: "https://mystudies-production.up.railway.app/reset-password",
+            redirectTo: `${window.location.origin}/reset-password`,
         });
 
         if (error) {
@@ -97,55 +94,52 @@ export default function RequestResetPassword() {
     }
 
     return (
-        <Card className="z-50 rounded-md rounded-t-none w-full md:w-105 mx-auto">
-            <CardHeader>
-                <CardTitle className="text-lg md:text-xl">Request Password Reset</CardTitle>
-                <CardDescription className="text-xs md:text-sm">
-                    Enter your email below to request a password reset. You will receive an email with instructions to reset your password.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="grid gap-4">
-                    {/* Email */}
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Email</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            placeholder="m@example.com"
-                            required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            onBlur={() => validateField("email", email)}
-                            aria-invalid={!!errors.email}
-                            aria-describedby={errors.email ? "email-error" : undefined}
-                            className={errors.email ? "border-destructive focus-visible:ring-destructive" : ""}
-                        />
-                        {errors.email && (
-                            <p id="email-error" className="text-xs text-destructive">
-                                {errors.email}
-                            </p>
-                        )}
+        <main className="mx-auto flex min-h-[70vh] w-full max-w-6xl items-center justify-center px-4 py-10 sm:px-6 sm:py-14">
+            <Card className="w-full max-w-md rounded-lg border-border bg-card shadow-none">
+                <CardHeader className="space-y-2 px-6 pb-2 pt-7 sm:px-8 sm:pt-8">
+                    <CardTitle className="font-heading text-2xl font-semibold tracking-tight text-foreground">
+                        Request password reset
+                    </CardTitle>
+                    <CardDescription className="text-sm leading-6 text-muted-foreground">
+                        Enter your email below to request a password reset. You will receive an email with instructions to reset your password.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="px-6 pb-7 pt-5 sm:px-8 sm:pb-8">
+                    <div className="grid gap-5">
+                        {/* Email */}
+                        <div className="grid gap-2">
+                            <Label htmlFor="email">Email</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                placeholder="m@example.com"
+                                required
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                onBlur={() => validateField("email", email)}
+                                aria-invalid={!!errors.email}
+                                aria-describedby={errors.email ? "email-error" : undefined}
+                                className={errors.email ? "border-destructive focus-visible:ring-destructive" : ""}
+                            />
+                            {errors.email && (
+                                <p id="email-error" className="text-xs text-destructive">
+                                    {errors.email}
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Submit */}
+                        <Button
+                            type="submit"
+                            className="min-h-11 w-full"
+                            disabled={loading}
+                            onClick={handlePasswordResetRequest}
+                        >
+                            {loading ? <Loader2 size={16} className="animate-spin" /> : "Request Reset Password"}
+                        </Button>
                     </div>
-
-                  
-
-                   
-
-                    {/* Submit */}
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={loading}
-                        onClick={handlePasswordResetRequest}
-                    >
-                        {loading ? <Loader2 size={16} className="animate-spin" /> : "Request Reset Password"}
-                    </Button>
-
-                  
-
-                </div>
-            </CardContent>
-        </Card>
+                </CardContent>
+            </Card>
+        </main>
     );
 }

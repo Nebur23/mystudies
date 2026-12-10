@@ -2,17 +2,21 @@ import { Module } from '@nestjs/common';
 import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DatabaseModule } from './database/database.module.js';
 import * as schema from './db/schema/index.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LearningProgressModule } from './learning-progress/learning-progress.module.js';
-import {  AuthModule } from '@thallesp/nestjs-better-auth';
+import { AuthModule } from '@thallesp/nestjs-better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { betterAuth } from 'better-auth';
 import { DATABASE_CONNECTION } from './database/database.connection.js';
-import { sendEmail } from './lib/sendEmail.js';
 import { CoursesModule } from './courses/courses.module.js';
+import { FileMailTransport, FileTemplateEngine, Mailer, MailModule } from '@nestjs/mail';
+import { join } from 'path';
+import { VerificationMail } from './mail/verification.mail.js';
+import { ResetPasswordMail } from './mail/reset-password.mail.js';
+import { mailTransport } from './mail-transport.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -36,7 +40,7 @@ function parseTrustedOrigins(configuredOrigins: string): string[] {
     }),
     AuthModule.forRootAsync({
       imports: [DatabaseModule, ConfigModule],
-      useFactory: async (database: NodePgDatabase, configService: ConfigService) => ({
+      useFactory: async (database: NodePgDatabase, configService: ConfigService, mailer: Mailer,) => ({
         auth: betterAuth({
           database: drizzleAdapter(database, {
             provider: "pg",
@@ -60,17 +64,18 @@ function parseTrustedOrigins(configuredOrigins: string): string[] {
             enabled: true,
             sendResetPassword: async ({ user, url, token }, request) => {
               try {
-                void sendEmail({
-                  to: user.email,
-                  subject: "Reset your password",
-                  url,
-                  type: "reset-password"
-                });
+
+                await mailer
+                  .send(ResetPasswordMail, {
+                    to: user.email,
+                    data: { name: user.name, url },
+                  })
+
               } catch (error) {
                 console.error("Password reset email failed", error);
                 throw error;
               }
-            },
+              },
             onPasswordReset: async ({ user }, request) => {
               // your logic here
               console.log(`Password for user ${user.email} has been reset.`);
@@ -80,11 +85,13 @@ function parseTrustedOrigins(configuredOrigins: string): string[] {
             sendOnSignUp: true,
             sendVerificationEmail: async ({ user, url, token }, request) => {
               try {
-                await sendEmail({
-                  to: user.email,
-                  subject: "Verify your email address",
-                  url,
-                });
+
+                await mailer
+                  .send(VerificationMail, {
+                    to: user.email,
+                    data: { name: user.name, url },
+                  })
+
               } catch (error) {
                 console.error("Verification email failed", error);
                 throw error;
@@ -95,20 +102,32 @@ function parseTrustedOrigins(configuredOrigins: string): string[] {
         })
 
       }),
-      inject: [DATABASE_CONNECTION, ConfigService],
+      inject: [DATABASE_CONNECTION, ConfigService, Mailer],
 
+    }),
+    MailModule.forRootAsync({
+      useFactory: () => ({
+        transport: mailTransport(),
+        templates: new FileTemplateEngine({
+          dir: join(import.meta.dirname, 'mail/templates'),
+          layout: 'layout',
+          cache: process.env.NODE_ENV === 'production',
+        }),
+        from: process.env.MAIL_FROM ?? "Karatu <noreply@mail.neb23.xyz>",
+      }),
     }),
     // Distributed tracing, auto-correlated logs, request/job metrics, error
     // telemetry, alarms, and more — out of the box. Sign up at https://observe.nestjs.com
-    ObserveModule.forRoot({
-      appKey: 'YOUR_APP_KEY',
-      appSecret: 'YOUR_APP_SECRET',
-      serviceId: 'api',
-    }),
+     ObserveModule.forRoot({
+       appKey: 'YOUR_APP_KEY',
+       appSecret: 'YOUR_APP_SECRET',
+       serviceId: 'api',
+     
+     }),
     LearningProgressModule,
     CoursesModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, VerificationMail, ResetPasswordMail],
 })
 export class AppModule { }
