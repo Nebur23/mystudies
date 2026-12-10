@@ -20,6 +20,8 @@ import { Label } from "~/components/ui/label";
 import { requestPasswordReset, signIn } from "~/lib/auth-client";
 import { PasswordInput } from "~/components/ui/password-input";
 import { useNavigate } from "react-router";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Facebook } from "@hugeicons/core-free-icons";
 
 // ─── Zod schema ────────────────────────────────────────────────────────────────
 const signInSchema = z.object({
@@ -122,7 +124,7 @@ export default function SignInCard() {
     }
 
     async function handlePasswordReset() {
-       navigate("/request-reset-password");
+        navigate("/request-reset-password");
     }
 
     return (
@@ -154,6 +156,23 @@ export default function SignInCard() {
                             <path fill="#EB4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" />
                         </svg>
                         Continue with Google
+                    </Button>
+
+                    <Button
+                        size="lg"
+                        variant="outline"
+                        className="auth-social-button w-full gap-2 cursor-pointer"
+                        disabled={loading}
+                        onClick={async () => {
+                            posthog?.capture("user_signed_up", { method: "facebook" });
+                            await signIn.social({
+                                provider: "facebook",
+                                callbackURL: "/",
+                            });
+                        }}
+                    >
+                        <HugeiconsIcon icon={Facebook} aria-hidden="true" />
+                        Continue with Facebook
                     </Button>
 
                     <div className="auth-divider">or sign in with email</div>

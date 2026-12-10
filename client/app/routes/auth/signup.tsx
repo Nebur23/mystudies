@@ -134,7 +134,7 @@ export default function SignUp() {
                         <Button
                             size="lg"
                             variant="outline"
-                            className="auth-social-button w-full gap-2"
+                            className="auth-social-button w-full gap-2 cursor-pointer"
                             disabled={loading}
                             onClick={async () => {
                                 posthog?.capture("user_signed_up", { method: "facebook" });
