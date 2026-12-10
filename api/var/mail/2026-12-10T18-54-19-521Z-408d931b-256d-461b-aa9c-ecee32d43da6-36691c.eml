@@ -1,0 +1,38 @@
+From: Karatu <noreply@mail.neb23.xyz>
+To: developer2me3@gmail.com
+Subject: Verify your email address
+Date: Thu, 10 Dec 2026 18:54:19 +0000
+Message-ID: <408d931b-256d-461b-aa9c-ecee32d43da6@mail.neb23.xyz>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=_ZHvFcqLnegbOm8PrVrd_Od34"
+
+--=_ZHvFcqLnegbOm8PrVrd_Od34
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Hi Dev John,
+
+Click here (http://localhost:3000/api/auth/verify-email?token=3DeyJhbGciOiJ=
+IUzI1NiJ9.eyJlbWFpbCI6ImRldmVsb3BlcjJtZTNAZ21haWwuY29tIiwiaWF0IjoxNzk2OTI4O=
+DU5LCJleHAiOjE3OTY5MzI0NTl9.0m_HQOltGr9Xea7SFISxVvwH8060gxyLFdJl2FBKLFM&cal=
+lbackURL=3D%2Fadmin%2Fpractice%2Fnew) to verify your email address.
+
+The Karatu Academia team
+--=_ZHvFcqLnegbOm8PrVrd_Od34
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+<!DOCTYPE html>
+<html>
+<body>
+<p>Hi Dev John,</p>
+<p>Click <a href=3D"http://localhost:3000/api/auth/verify-email?token=3DeyJ=
+hbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImRldmVsb3BlcjJtZTNAZ21haWwuY29tIiwiaWF0IjoxN=
+zk2OTI4ODU5LCJleHAiOjE3OTY5MzI0NTl9.0m_HQOltGr9Xea7SFISxVvwH8060gxyLFdJl2FB=
+KLFM&amp;callbackURL=3D%2Fadmin%2Fpractice%2Fnew">here</a> to verify your e=
+mail address.</p>
+
+<p>The Karatu Academia team</p></body>
+</html>
+
+--=_ZHvFcqLnegbOm8PrVrd_Od34--

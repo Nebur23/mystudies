@@ -68,6 +68,7 @@ Example vars may include:
 - Deploy the generated `build/` directory and server entrypoint
 - If using Docker Compose, provide runtime variables through the service's `env_file`; the image does not include local `.env` files.
 - The client proxies browser auth requests through its own `/api/auth/*` origin. Add the public frontend origin to the API's `TRUSTED_ORIGINS` and provide `BETTER_AUTH_URL` (or `VITE_BETTER_AUTH_URL`) to the client service as the API upstream.
+- The browser PostHog SDK sends analytics to the same-origin `/ingest/*` endpoint. The React Router route forwards requests using `VITE_PUBLIC_POSTHOG_HOST` (defaults to `https://us.i.posthog.com`); ensure production ingress forwards `/ingest/*` to the client service.
 - Ensure the service exposes the correct port and uses the built artifacts
 
 ## Project structure

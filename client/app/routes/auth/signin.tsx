@@ -167,12 +167,31 @@ export default function SignInCard() {
                             posthog?.capture("user_signed_up", { method: "facebook" });
                             await signIn.social({
                                 provider: "facebook",
-                                callbackURL: "/",
-                            });
+                                callbackURL: `${window.location.origin}${redirectTo}`, // Resolves to http://localhost:5173/ locally and your live URL in prod
+                                errorCallbackURL: `${window.location.origin}/login`, // Optional: sends auth errors back to your frontend login page instead of localhost:3000
+                            },
+                                {
+                                    onRequest: () => setLoading(true),
+                                    onSuccess: () => {
+                                        setLoading(false);
+                                    },
+                                    onError: (ctx) => {
+                                        setLoading(false);
+                                        toast.error(ctx.error.message);
+                                    },
+                                }
+                            );
                         }}
                     >
-                        <HugeiconsIcon icon={Facebook} aria-hidden="true" />
-                        Continue with Facebook
+                        {loading ? (
+                            <Loader2 size={16} className="animate-spin" />
+                        ) : (
+                            <>
+                                <HugeiconsIcon icon={Facebook} aria-hidden="true" />
+                                Continue with Facebook
+                            </>
+
+                        )}
                     </Button>
 
                     <div className="auth-divider">or sign in with email</div>

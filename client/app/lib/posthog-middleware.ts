@@ -7,8 +7,19 @@ export interface PostHogContext extends RouterContextProvider {
 }
 
 export const posthogMiddleware: Route.MiddlewareFunction = async ({ request, context }, next) => {
-  const posthog = new PostHog(process.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN!, {
-    host: process.env.VITE_PUBLIC_POSTHOG_HOST!,
+  const pathname = new URL(request.url).pathname;
+  if (pathname === "/ingest" || pathname.startsWith("/ingest/")) {
+    return next();
+  }
+
+  const projectToken = process.env.VITE_PUBLIC_POSTHOG_PROJECT_TOKEN;
+  if (!projectToken) {
+    return next();
+  }
+
+  const posthog = new PostHog(projectToken, {
+    host:
+      process.env.VITE_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com",
     flushAt: 1,
     flushInterval: 0,
   });

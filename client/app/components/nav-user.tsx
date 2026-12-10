@@ -70,7 +70,7 @@ export function NavUser({
               size="lg"
               className="karatu-sidebar-user-button data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
-              <Avatar className="karatu-sidebar-user-avatar size-10 rounded-xl">
+              <Avatar className="bg-pink-500 karatu-sidebar-user-avatar size-10 rounded-[100px]">
                 <AvatarImage src={user.avatar} alt={user.name} />
                 <AvatarFallback className="karatu-sidebar-user-fallback rounded-xl">{initials}</AvatarFallback>
               </Avatar>
