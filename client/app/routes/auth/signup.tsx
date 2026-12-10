@@ -112,7 +112,7 @@ export default function SignUp() {
                         <Button
                             size="lg"
                             variant="outline"
-                            className="auth-social-button w-full gap-2"
+                            className="auth-social-button w-full gap-2 hidden"
                             disabled={loading}
                             onClick={async () => {
                                 posthog?.capture("user_signed_up", { method: "google" });
@@ -134,7 +134,7 @@ export default function SignUp() {
                         <Button
                             size="lg"
                             variant="outline"
-                            className="auth-social-button w-full gap-2 cursor-pointer"
+                            className="auth-social-button w-full gap-2 cursor-pointer hidden"
                             disabled={loading}
                             onClick={async () => {
                                 posthog?.capture("user_signed_up", { method: "facebook" });
@@ -169,7 +169,7 @@ export default function SignUp() {
 
                         </Button>
 
-                        <div className="auth-divider">or sign up with email</div>
+                        {/* <div className="auth-divider">or sign up with email</div> */}
 
                         {/* Name row */}
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

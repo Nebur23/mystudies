@@ -136,11 +136,11 @@ export default function SignInCard() {
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="grid gap-5">
+                <div className="grid gap-5 ">
                     <Button
                         type="button"
                         variant="outline"
-                        className="auth-social-button w-full gap-2"
+                        className="auth-social-button w-full gap-2 hidden"
                         onClick={() => {
                             posthog?.capture("user_signed_in", { method: "google" });
                             signIn.social({
@@ -161,7 +161,7 @@ export default function SignInCard() {
                     <Button
                         size="lg"
                         variant="outline"
-                        className="auth-social-button w-full gap-2 cursor-pointer"
+                        className="auth-social-button w-full gap-2 cursor-pointer hidden"
                         disabled={loading}
                         onClick={async () => {
                             posthog?.capture("user_signed_up", { method: "facebook" });
@@ -194,7 +194,7 @@ export default function SignInCard() {
                         )}
                     </Button>
 
-                    <div className="auth-divider">or sign in with email</div>
+                    {/* <div className="auth-divider hidden">or sign in with email</div> */}
 
                     {/* Email */}
                     <div className="grid gap-2">
